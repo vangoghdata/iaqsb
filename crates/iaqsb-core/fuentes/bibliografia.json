@@ -2878,6 +2878,256 @@
       "estado": "verificada",
       "nota": "Título, autores, revista, volumen, número, páginas y año (marzo de 1970) confirmados en Crossref (api.crossref.org/works/10.1287/mnsc.16.7.413).",
       "tema": "Elección del modo de transporte por costo total: flete más costos de inventario en tránsito y en las bodegas."
+    },
+    {
+      "id": "arango2022maquina",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2022",
+      "titulo": "Secuenciación en máquina sola",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2016, última modificación en 2022); confirmar la versión usada en el curso.",
+      "tema": "Reglas de secuenciación (FCFS, SPT, LPT, EDD, holgura mínima), clasificación de algoritmos y ejemplo de ocho trabajos con tardanza total resuelto en Excel.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2021montajes",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2021",
+      "titulo": "Secuenciación en una máquina con tiempos de montaje dependientes de la secuencia",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2016, última modificación en 2021); confirmar la versión usada en el curso.",
+      "tema": "Montajes que dependen de la secuencia como un agente viajero, con el ejemplo de cinco pedidos.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2021flowshop",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2021",
+      "titulo": "Secuenciación en Flow Shop",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2016, última modificación en 2021); confirmar la versión usada en el curso.",
+      "tema": "Regla de Johnson para dos y tres etapas, CDS (Campbell) para m etapas y ejemplo de cinco trabajos en cuatro máquinas.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2021jobshop",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2021",
+      "titulo": "Secuenciación en sistemas orientados al proceso",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2015, última modificación en 2021); confirmar la versión usada en el curso.",
+      "tema": "Job shop, grafo disyuntivo, programación disyuntiva y cuello de botella móvil.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2021paralelas",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2021",
+      "titulo": "Secuenciación en máquinas paralelas",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2016, última modificación en 2021); confirmar la versión usada en el curso.",
+      "tema": "Máquinas idénticas, relacionadas y no relacionadas, y asignación de trabajos a máquinas.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2022toc",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2022",
+      "titulo": "Teoría de restricciones",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2011, última modificación en 2022); confirmar la versión usada en el curso.",
+      "tema": "Meta de la empresa, medidas de las finanzas y de las operaciones (throughput, inventario y gasto de operación) y enfoque sistemático de la TOC.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2022jit",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2022",
+      "titulo": "Justo a tiempo",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2020, última modificación en 2022); confirmar la versión usada en el curso.",
+      "tema": "Sistemas empujar y halar, kanban y cálculo del número de contenedores kanban.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "arango2022control",
+      "tipo": "diapositivas",
+      "autores": [
+        "Arango Marín, J. A."
+      ],
+      "anio": "2022",
+      "titulo": "El control de la producción",
+      "descripcion": "Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial",
+      "editorial": "Universidad Nacional de Colombia",
+      "estado": "por_verificar",
+      "pendiente": "El año sale de los metadatos del archivo (creado en 2011, última modificación en 2022); confirmar la versión usada en el curso.",
+      "tema": "Subsistemas de regulación y control, trazabilidad y criterios de calidad de un sistema de trazabilidad.",
+      "nota": "Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas."
+    },
+    {
+      "id": "adams1988",
+      "tipo": "articulo",
+      "autores": [
+        "Adams, J.",
+        "Balas, E.",
+        "Zawack, D."
+      ],
+      "anio": "1988",
+      "titulo": "The shifting bottleneck procedure for job shop scheduling",
+      "revista": "Management Science",
+      "volumen": "34",
+      "numero": "3",
+      "paginas": "391–401",
+      "doi": "10.1287/mnsc.34.3.391",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar el DOI en Crossref.",
+      "tema": "Procedimiento del cuello de botella móvil para minimizar el Cmax en el taller."
+    },
+    {
+      "id": "manne1960",
+      "tipo": "articulo",
+      "autores": [
+        "Manne, A. S."
+      ],
+      "anio": "1960",
+      "titulo": "On the job-shop scheduling problem",
+      "revista": "Operations Research",
+      "volumen": "8",
+      "numero": "2",
+      "paginas": "219–223",
+      "doi": "10.1287/opre.8.2.219",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar el DOI en Crossref.",
+      "tema": "Modelo de programación entera con restricciones disyuntivas para el taller."
+    },
+    {
+      "id": "ignallschrage1965",
+      "tipo": "articulo",
+      "autores": [
+        "Ignall, E.",
+        "Schrage, L."
+      ],
+      "anio": "1965",
+      "titulo": "Application of the branch and bound technique to some flow-shop scheduling problems",
+      "revista": "Operations Research",
+      "volumen": "13",
+      "numero": "3",
+      "paginas": "400–412",
+      "doi": "10.1287/opre.13.3.400",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar el DOI en Crossref.",
+      "tema": "Ramificación y acotamiento para secuencias de flujo con cotas por máquina."
+    },
+    {
+      "id": "carlier1982",
+      "tipo": "articulo",
+      "autores": [
+        "Carlier, J."
+      ],
+      "anio": "1982",
+      "titulo": "The one-machine sequencing problem",
+      "revista": "European Journal of Operational Research",
+      "volumen": "11",
+      "numero": "1",
+      "paginas": "42–47",
+      "doi": "10.1016/0377-2217(82)90040-X",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar el DOI en Crossref.",
+      "tema": "Una máquina con fechas de liberación y colas: algoritmo de Schrage y cota del programa con interrupciones."
+    },
+    {
+      "id": "vepsalainen1987",
+      "tipo": "articulo",
+      "autores": [
+        "Vepsalainen, A. P. J.",
+        "Morton, T. E."
+      ],
+      "anio": "1987",
+      "titulo": "Priority rules for job shops with weighted tardiness costs",
+      "revista": "Management Science",
+      "volumen": "33",
+      "numero": "8",
+      "paginas": "1035–1047",
+      "doi": "10.1287/mnsc.33.8.1035",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar el DOI en Crossref.",
+      "tema": "Regla ATC (costo aparente de tardanza) para la tardanza ponderada."
+    },
+    {
+      "id": "goldratt1984",
+      "tipo": "libro",
+      "autores": [
+        "Goldratt, E. M.",
+        "Cox, J."
+      ],
+      "anio": "1984",
+      "titulo": "The goal: Excellence in manufacturing",
+      "editorial": "North River Press",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar la edición y el ISBN.",
+      "tema": "La meta de la empresa, el cuello de botella y los cinco pasos de la teoría de restricciones."
+    },
+    {
+      "id": "goldratt1990",
+      "tipo": "libro",
+      "autores": [
+        "Goldratt, E. M."
+      ],
+      "anio": "1990",
+      "titulo": "The haystack syndrome: Sifting information out of the data ocean",
+      "editorial": "North River Press",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar la edición, el ISBN y el capítulo del ejemplo de los productos P y Q.",
+      "tema": "Contabilidad del throughput y el ejemplo de los productos P y Q con un recurso restrictivo."
+    },
+    {
+      "id": "monden2012",
+      "tipo": "libro",
+      "autores": [
+        "Monden, Y."
+      ],
+      "anio": "2012",
+      "titulo": "Toyota production system: An integrated approach to just-in-time",
+      "edicion": "4",
+      "editorial": "CRC Press",
+      "estado": "por_verificar",
+      "pendiente": "Confirmar el ISBN de la 4.ª edición.",
+      "tema": "Sistema de producción Toyota, kanban y cálculo del número de kanbans."
     }
   ]
 }

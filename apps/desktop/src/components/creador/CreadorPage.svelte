@@ -148,7 +148,7 @@
           <button class="btn primary" type="submit" disabled={!!creador.ocupado}><Icon name="mas" size={15} />{t('Crear')}</button>
         </form>
         <div class="fila otras">
-          <button class="btn" onclick={() => creador.importar()}><Icon name="abrir" size={15} />{t('Abrir un .ncourse para modificarlo')}</button>
+          <button class="btn" onclick={() => creador.importar()}><Icon name="abrir" size={15} />{t('Abrir un .ncourse o un .zip')}</button>
           {#if cursos.lista.length}
             <select
               class="campo corto"
@@ -185,8 +185,15 @@
       {/if}
 
       <section class="tarjeta">
-        <h2>{t('Con Claude Code o Codex')}</h2>
+        <h2>{t('Con Claude o ChatGPT en la web')}</h2>
         <p class="muted">
+          {t('Si no tienes una clave de API, arma el curso en claude.ai o en chatgpt.com: descarga el contexto, súbelo a un proyecto junto con tus diapositivas y pídele el curso. Cuando te entregue el .zip, ábrelo aquí con «Abrir un .ncourse o un .zip».')}
+        </p>
+        <div class="fila otras">
+          <button class="btn" onclick={() => creador.contextoIA()} disabled={!!creador.ocupado}><Icon name="descargar" size={15} />{t('Descargar el contexto para la IA')}</button>
+          <button class="btn" onclick={() => creador.importar()}><Icon name="abrir" size={15} />{t('Abrir el .zip que te entregó')}</button>
+        </div>
+        <p class="muted chico">
           {t('También puedes pedirle el curso a Claude Code o a Codex con la skill skills/crear-curso-nativo del repositorio, o con la herramienta courses del servidor MCP. El formato está en docs/CURSOS.md.')}
         </p>
       </section>
@@ -346,6 +353,9 @@
           {#each SUGERENCIAS as s (s)}<button onclick={() => pedir(s)}>{s}</button>{/each}
         </div>
 
+        {#if b.validacion.errores.length || b.validacion.avisos.length || (creador.pruebas ?? []).some((p) => !p.ok)}
+          <button class="btn" onclick={() => creador.copiarParaIA()} title={t('Copia los errores, los avisos y los ejemplos que fallaron para pegarlos en la conversación con Claude o ChatGPT')}><Icon name="copiar" size={14} />{t('Copiar para la IA')}</button>
+        {/if}
         {#if b.validacion.errores.length}
           <h3>{t('Errores')}</h3>
           <ul class="lista mala">{#each b.validacion.errores as e (e)}<li>{e}</li>{/each}</ul>

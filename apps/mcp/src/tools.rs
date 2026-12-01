@@ -28,9 +28,9 @@ fn tv(mut v: Value) -> Value {
 
 pub const INSTRUCTIONS: &str = "IAQSB resuelve problemas de investigación de operaciones y logística: los 19 módulos de WinQSB \
 (lp, net, pert, gp, qp, nlp, dp, ap, da, mkp, its, fc, qa, qss, job, mrp, fll, qcc, asa) y seis de logística (vrp ruteo, modo de transporte, \
-inv gestión de inventarios, fin finanzas del inventario, alm almacenes, kpi indicadores) y tres de planificación y pronóstico: \
+inv gestión de inventarios, fin finanzas del inventario, alm almacenes, kpi indicadores) y cuatro de planificación, producción y pronóstico: \
 pmp programa maestro (básico y ATO, disponible para promesa, solicitudes de pedidos, RCCP y PMP óptimo por programación entera), \
-mrp2 MRP II por matrices (Gozinto) y st series de tiempo (exploración: ACF, PACF, Ljung-Box, descomposición, Box-Cox; pronóstico: \
+mrp2 MRP II por matrices (Gozinto), toc teoría de restricciones (throughput, cuello de botella, mezcla de productos y kanban) y st series de tiempo (exploración: ACF, PACF, Ljung-Box, descomposición, Box-Cox; pronóstico: \
 ARIMA, ETS, TBATS, Theta, Croston, ses, holt y hw automáticos o con órdenes dados, y comparación de modelos en un periodo de prueba; \
 evaluación como en clase con R: problem_type \"evaluacion\" con start (\"2021-05\" = ts(x, start = c(2021, 5))), train_end (\"2023-12\" = \
 window(y, end = c(2023, 12))) y models (\"ses, naive, tbats\"), que da accuracy() en entrenamiento y prueba, checkresiduals() y la \
@@ -38,6 +38,10 @@ suavización que sugiere el autocorrelograma). En st el motor de pronóstico es 
 auto: R con el paquete forecast, si no Python con statsforecast, si no el nativo en Rust); el informe dice cuál usó. Los ejercicios escritos \
 para R dan exactamente los números de R solo con el motor R: si el informe dice que usó otro motor, avísalo (los valores pueden diferir, \
 sobre todo en TBATS) y sugiere instalar R con install.packages(\"forecast\") o usar la app de escritorio, que trae R.\n\
+En job (programación de trabajos, como LEKIN) los problem_type son single_machine (una máquina; setups = matriz de montajes anterior × \
+siguiente), parallel_machines, flow_shop y job_shop (machines[].count > 1 = taller o flujo flexible); el óptimo se pide con \
+machine_method \"optimal\" (una máquina y paralelas), flow_method \"enumeration\" (flujo) o shop_method \"optimal\" (taller), y el cuello de \
+botella móvil con shop_method \"shifting_bottleneck\"; criterion tt = tardanza total, mt = tardanza media, tst = tiempo total de montaje.\n\
 Si el usuario te da una foto, un PDF o una tabla de un ejercicio: lee el enunciado, di qué datos extrajiste (para que los revise), \
 elige el módulo, plantea el modelo con describe_module y resuélvelo con solve; nunca inventes datos que no se ven. \
 Los archivos de WinQSB se leen con import_winqsb_file y los libros de Excel con import_excel.\n\

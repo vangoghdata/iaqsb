@@ -1,0 +1,100 @@
+{
+  "modulo": "toc",
+  "titulo": "Teoría de restricciones (TOC) y kanban",
+  "resumen": "Calcula el throughput de cada producto, encuentra el cuello de botella de la planta y decide qué mezcla de productos deja más utilidad, comparando la regla de la teoría de restricciones con la tradicional y con el óptimo. También calcula el número de contenedores kanban. Es para estudiantes y jefes de producción que programan una planta con un recurso escaso.",
+  "que_es": [
+    "La teoría de restricciones (TOC, por sus siglas en inglés) parte de una idea simple: en toda planta hay pocos recursos, a veces uno solo, que limitan lo que se puede vender. Ese recurso es el cuello de botella. Una hora perdida en el cuello de botella es una hora perdida para toda la planta; una hora ahorrada en otro recurso no vale nada, porque ese recurso de todas formas espera al cuello.",
+    "Para decidir, la TOC usa tres medidas en vez de los costos unitarios. El throughput (T) es el dinero que entra por ventas menos lo que se paga a terceros por cada unidad: precio menos materia prima. El inventario (I) es el dinero invertido en cosas que se piensan vender. El gasto de operación (GO) es lo que cuesta convertir el inventario en throughput: mano de obra, sueldos, servicios. La utilidad neta es T − GO y el retorno sobre la inversión es (T − GO) / I.",
+    "Con esas medidas, la mejor mezcla no es la del producto con más margen por unidad, sino la del producto que deja más throughput por minuto del cuello de botella. El módulo lo muestra con tres planes: el de TOC, el tradicional (por margen unitario) y el óptimo por programación entera.",
+    "El justo a tiempo (JIT) ataca el mismo problema desde otro lado: producir solo lo que se necesita, cuando se necesita. Sus tarjetas kanban limitan el inventario entre procesos. El número de contenedores kanban es N = D·L·(1 + α) / C: la demanda durante el tiempo de reposición, más un stock de seguridad, repartida en contenedores."
+  ],
+  "analogia": "Piensa en una fila de excursionistas por un sendero angosto: el grupo avanza al ritmo del más lento. Si los rápidos de adelante corren, solo abren huecos en la fila; si el más lento pierde cinco minutos, todo el grupo llega cinco minutos tarde. Para llegar antes hay que ayudar al más lento, no a los demás.",
+  "para_que_sirve": [
+    {"sector": "Manufactura por lotes", "ejemplo": "Una planta de muebles descubre que el horno de pintura es su cuello de botella y prioriza los modelos que dejan más margen por minuto de horno, no los de mayor precio."},
+    {"sector": "Confecciones", "ejemplo": "Un taller con una sola máquina bordadora decide qué referencias aceptar en temporada alta según el throughput por minuto de bordado."},
+    {"sector": "Alimentos y bebidas", "ejemplo": "Una envasadora limita la producción de las etapas anteriores al ritmo de la llenadora (tambor-amortiguador-cuerda) y baja su inventario en proceso."},
+    {"sector": "Autopartes y ensambles", "ejemplo": "Una línea de ensamble calcula cuántos contenedores kanban necesita entre el estampado y la soldadura para no parar ni acumular piezas."}
+  ],
+  "historia": [
+    {"anio": "1984", "hecho": "Eliyahu Goldratt y Jeff Cox publican «La meta», una novela que presenta el cuello de botella, el throughput y los cinco pasos de mejora continua.", "refs": ["goldratt1984"]},
+    {"anio": "1983", "hecho": "Yasuhiro Monden publica en inglés su libro sobre el sistema de producción Toyota, que explica el justo a tiempo y el cálculo de los kanbans; la 4.ª edición es de 2012.", "refs": ["monden2012"]},
+    {"anio": "1990", "hecho": "Goldratt publica «The haystack syndrome», con la contabilidad del throughput y el ejemplo de los productos P y Q, en el que la mezcla por margen unitario pierde dinero.", "refs": ["goldratt1990"]}
+  ],
+  "necesitas": [
+    {"dato": "Precio de venta de cada producto", "para_que": "Es el dinero que entra por cada unidad vendida."},
+    {"dato": "Materia prima por unidad (costo totalmente variable)", "para_que": "Se resta del precio para obtener el throughput. Solo va lo que se paga a terceros por cada unidad."},
+    {"dato": "Mano de obra y costos generales por unidad", "para_que": "No entran en el throughput (son gasto de operación); se piden solo para mostrar el margen tradicional y comparar."},
+    {"dato": "Demanda del período", "para_que": "Es lo máximo que se puede vender de cada producto."},
+    {"dato": "Tiempo de cada producto en cada recurso y el tiempo disponible de cada recurso", "para_que": "Con ellos se calcula la carga de cada recurso y se encuentra el cuello de botella."},
+    {"dato": "Gasto de operación e inversión (opcionales)", "para_que": "Para la utilidad neta, la productividad, la rotación y el ROI."},
+    {"dato": "Kanban: demanda, tiempo de reposición, stock de seguridad y tamaño del contenedor", "para_que": "Para el número de contenedores kanban."}
+  ],
+  "supuestos": [
+    "El throughput por unidad no cambia con la cantidad: no hay descuentos por volumen.",
+    "La mano de obra y los costos generales no cambian con la mezcla en el período (son gasto de operación).",
+    "Los tiempos por unidad en cada recurso son fijos y conocidos.",
+    "Kanban: la demanda es estable y el tiempo de reposición incluye espera, proceso y transporte."
+  ],
+  "pasos": [
+    {"titulo": "Crea el problema", "texto": "Entra a «Teoría de restricciones y kanban» y escoge «Throughput y mezcla de productos» con el número de productos y de recursos, o abre el ejemplo p_y_q."},
+    {"titulo": "Llena los productos", "texto": "En cada fila pon el precio, la materia prima, la mano de obra, los costos generales y la demanda. Si solo quieres el throughput de un producto, deja la demanda vacía."},
+    {"titulo": "Llena los recursos", "texto": "En cada columna pon el tiempo disponible del recurso en el período y, en la tabla, los minutos que ocupa cada producto en cada recurso."},
+    {"titulo": "Resuelve y compara", "texto": "El informe muestra el cuello de botella, el throughput por minuto del cuello y los tres planes: el de TOC, el tradicional y el óptimo, con su utilidad neta."},
+    {"titulo": "Kanban", "texto": "Escoge «Número de kanbans», llena la demanda, el tiempo de reposición, el stock de seguridad (0.1 o 10 %) y el tamaño del contenedor. El ejemplo kanban_clase es el de la clase."}
+  ],
+  "como_resuelve": [
+    "Para cada producto calcula T = precio − materia prima y el margen tradicional = precio − materia prima − mano de obra − costos generales.",
+    "Para cada recurso suma el tiempo que pide toda la demanda y lo divide entre el tiempo disponible: el de mayor utilización es el cuello de botella; si pasa del 100 %, no alcanza para todo.",
+    "Plan de TOC: ordena los productos por T dividido por su tiempo en el cuello de botella y produce en ese orden hasta agotar el cuello (sin pasarse en los demás recursos). Plan tradicional: el mismo procedimiento ordenando por margen unitario.",
+    "Plan óptimo: resuelve con HiGHS el modelo de programación entera que maximiza el throughput con las capacidades de todos los recursos y la demanda. Con la relajación lineal calcula el precio sombra del cuello de botella: cuánto throughput deja una unidad de tiempo más.",
+    "Kanban: N = D·L·(1 + α) / C, redondeado hacia arriba."
+  ],
+  "interpretar": [
+    "En el ejemplo P y Q, el recurso B necesita 3000 minutos y tiene 2400: es el cuello de botella. Q deja más throughput por unidad (60 contra 45), pero P deja 3 por minuto de B y Q solo 2. Producir primero P (100 unidades) y con el resto 30 de Q da 300 de utilidad; producir primero Q da una pérdida de 300.",
+    "El precio sombra del cuello de botella dice cuánto conviene pagar por una hora extra, un turno adicional o tercerizar parte de su trabajo.",
+    "Si ningún recurso pasa del 100 %, la restricción es el mercado: conviene vender más, no producir más rápido."
+  ],
+  "industria": [
+    {"nombre": "Tambor-amortiguador-cuerda (DBR)", "tipo": "metodologia", "uso": "Programa el cuello de botella (tambor), protege su tiempo con un inventario de seguridad (amortiguador) y libera material al ritmo del cuello (cuerda)."},
+    {"nombre": "Thinking Processes de TOC", "tipo": "metodologia", "uso": "Árboles lógicos para encontrar la restricción cuando no es física sino de políticas."},
+    {"nombre": "Kanban electrónico en sistemas MES y ERP", "tipo": "software", "uso": "Las tarjetas se reemplazan por señales en pantalla que disparan la reposición entre procesos y con los proveedores."},
+    {"nombre": "Lean manufacturing", "tipo": "metodologia", "uso": "Junta el justo a tiempo, el kanban y la eliminación de desperdicios del sistema de producción Toyota."}
+  ],
+  "alternativas": [
+    "Programación lineal o entera (módulo LP-ILP) cuando hay varios recursos restrictivos a la vez: la regla de TOC puede fallar y el óptimo la corrige.",
+    "Costeo por actividades (ABC) para decisiones de largo plazo en las que la mano de obra y los costos generales sí cambian.",
+    "Programación de trabajos (módulo JOB) para secuenciar las órdenes en el cuello de botella una vez decidida la mezcla."
+  ],
+  "errores_comunes": [
+    "Restar la mano de obra y los costos generales para calcular el throughput: en TOC son gasto de operación.",
+    "Escoger la mezcla por el mayor margen por unidad sin mirar cuánto tiempo del cuello de botella gasta cada producto.",
+    "Buscar eficiencias en recursos que no son el cuello de botella: solo crean inventario.",
+    "Kanban: escribir el stock de seguridad como 10 cuando se quiere decir 10 % y olvidar redondear hacia arriba."
+  ],
+  "profesor": {
+    "objetivos": [
+      "Calcular el throughput, la utilidad neta y el ROI con las medidas de la teoría de restricciones.",
+      "Identificar el cuello de botella y decidir la mezcla de productos por throughput por minuto del cuello.",
+      "Comparar la decisión por margen unitario con la de TOC y con el óptimo de programación entera.",
+      "Calcular el número de contenedores kanban."
+    ],
+    "actividades": [
+      "Con el ejemplo p_y_q, pedir a los estudiantes que primero decidan la mezcla por margen y después la comparen con el informe.",
+      "Cambiar la capacidad del recurso B y ver cuándo deja de ser el cuello de botella (quinto paso de Goldratt).",
+      "Llevar el mismo ejemplo al módulo LP-ILP y comparar el modelo con el plan óptimo."
+    ],
+    "preguntas": [
+      "¿Por qué la mano de obra no se resta del throughput en la teoría de restricciones?",
+      "¿Qué pasa con la utilidad si se mejora en un 20 % la velocidad de un recurso que no es el cuello de botella?",
+      "Si el stock de seguridad sube del 10 % al 25 %, ¿cuántos kanbans más hacen falta?"
+    ]
+  },
+  "glosario": [
+    {"termino": "Cuello de botella", "definicion": "Recurso cuya capacidad es menor que la demanda que se le pone; limita la salida de toda la planta."},
+    {"termino": "Throughput (T)", "definicion": "Velocidad a la que el sistema genera dinero por ventas: precio menos costos totalmente variables."},
+    {"termino": "Inventario (I)", "definicion": "Dinero invertido en cosas que el sistema piensa vender."},
+    {"termino": "Gasto de operación (GO)", "definicion": "Dinero que gasta el sistema para convertir el inventario en throughput."},
+    {"termino": "Kanban", "definicion": "Tarjeta o señal que autoriza producir o mover un contenedor de piezas."}
+  ],
+  "referencias": ["goldratt1984", "goldratt1990", "monden2012", "arango2022toc", "arango2022jit"]
+}

@@ -8,6 +8,8 @@ mod fll;
 mod gp;
 mod its;
 mod job;
+mod job_clase;
+mod toc;
 mod mkp;
 mod modo;
 mod mrp;

@@ -1,10 +1,11 @@
 {
   "modulo": "job",
   "titulo": "Programación de trabajos (JOB)",
-  "resumen": "Decide en qué orden procesar los trabajos en las máquinas de un taller o de una línea para terminar antes, entregar a tiempo o reducir costos. Es la herramienta del jefe de producción o del programador de planta que convierte las órdenes del MRP en una secuencia diaria.",
+  "resumen": "Decide en qué orden procesar los trabajos en una máquina, en máquinas paralelas, en una línea (flujo) o en un taller para terminar antes, entregar a tiempo o reducir los montajes. Trae los seis entornos de LEKIN, las reglas de prioridad de clase, la regla de Johnson, el cuello de botella móvil y óptimos exactos. Es la herramienta del jefe de producción o del programador de planta que convierte las órdenes del MRP en una secuencia diaria.",
   "que_es": [
-    "La programación de trabajos (scheduling) es el nivel más detallado de la planeación de la producción. Ya se sabe qué órdenes hay que fabricar; falta decidir en qué orden pasan por cada máquina y a qué hora empieza cada operación. El módulo trabaja los dos casos clásicos. En el taller (job shop), cada trabajo tiene su propia ruta: un trabajo va de torno a fresa y otro de fresa a taladro. En el flujo (flow shop), todos los trabajos pasan por las máquinas en el mismo orden, como en una línea.",
-    "No existe una secuencia mejor en general: depende del criterio. Minimizar el tiempo total (Cmax o makespan) libera la planta antes; minimizar la tardanza protege las fechas de entrega; minimizar el flujo medio reduce el inventario en proceso. Para dos máquinas en flujo, la regla de Johnson da el óptimo de Cmax. Para más máquinas, o en un taller, el problema crece de forma explosiva y se usan reglas de despacho y heurísticas. El módulo calcula las 18 medidas de desempeño de WinQSB y dibuja los diagramas de Gantt."
+    "La programación de trabajos (scheduling) es el nivel más detallado de la planeación de la producción. Ya se sabe qué órdenes hay que fabricar; falta decidir en qué orden pasan por cada máquina y a qué hora empieza cada operación.",
+    "El módulo trabaja los entornos clásicos, los mismos de LEKIN: una máquina (con o sin montajes que dependen de la secuencia), máquinas paralelas (idénticas o con tiempos distintos), flujo (flow shop: todos los trabajos pasan por las máquinas en el mismo orden), taller (job shop: cada trabajo tiene su ruta) y las versiones flexibles del flujo y del taller, en las que un centro de trabajo tiene varias máquinas iguales.",
+    "No existe una secuencia mejor en general: depende del criterio. Minimizar el tiempo total (Cmax o makespan) libera la planta antes; minimizar la tardanza protege las fechas de entrega; minimizar el flujo medio reduce el inventario en proceso; con montajes, minimizar el tiempo total de montaje es un problema de agente viajero. Las reglas de prioridad son rápidas y a veces óptimas (SPT para el flujo medio en una máquina, EDD para la tardanza máxima, Johnson para el Cmax en dos máquinas); para lo demás el módulo da el óptimo exacto en problemas de clase y heurísticas para los grandes. Calcula 23 medidas de desempeño y dibuja los diagramas de Gantt."
   ],
   "analogia": "Es como organizar el uso del baño en una casa con varias personas que salen a la misma hora: si entra primero quien se demora menos (SPT), el promedio de espera baja; si entra primero quien sale más temprano (EDD), menos personas llegan tarde. Cambiar el criterio cambia la mejor secuencia.",
   "para_que_sirve": [
@@ -34,6 +35,27 @@
       "hecho": "Giffler y Thompson proponen algoritmos para generar programas activos en el taller, la base de la programación por reglas de despacho.",
       "refs": [
         "gifflerthompson1960"
+      ]
+    },
+    {
+      "anio": "1960",
+      "hecho": "Manne formula el taller como un modelo de programación entera con restricciones disyuntivas: para cada par de operaciones en una máquina, una va antes que la otra.",
+      "refs": [
+        "manne1960"
+      ]
+    },
+    {
+      "anio": "1962",
+      "hecho": "Held y Karp resuelven secuencias con programación dinámica sobre subconjuntos; es como se resuelven los montajes que dependen de la secuencia (agente viajero).",
+      "refs": [
+        "heldkarp1962"
+      ]
+    },
+    {
+      "anio": "1965",
+      "hecho": "Ignall y Schrage aplican la ramificación y acotamiento al flujo con cotas por máquina.",
+      "refs": [
+        "ignallschrage1965"
       ]
     },
     {
@@ -72,73 +94,107 @@
         "hochang1991",
         "chang2003"
       ]
+    },
+    {
+      "anio": "1987",
+      "hecho": "Vepsalainen y Morton proponen la regla ATC (costo aparente de tardanza) para la tardanza ponderada.",
+      "refs": [
+        "vepsalainen1987"
+      ]
+    },
+    {
+      "anio": "1988",
+      "hecho": "Adams, Balas y Zawack presentan el cuello de botella móvil: programa el taller máquina por máquina, empezando por la que más limita, resolviendo problemas de una máquina con cabezas y colas.",
+      "refs": [
+        "adams1988",
+        "carlier1982"
+      ]
+    },
+    {
+      "anio": "1998",
+      "hecho": "Pinedo y Feldman presentan LEKIN en la Universidad de Nueva York, un programa académico con seis entornos de programación que se usa en muchos cursos; su manual viene en el libro de Pinedo.",
+      "refs": [
+        "pinedo2016"
+      ]
     }
   ],
   "necesitas": [
     {
       "dato": "Trabajos y sus tiempos de proceso",
-      "para_que": "En el taller, la ruta de cada trabajo como operaciones tiempo/máquina en orden; en el flujo, una matriz de tiempos trabajo × máquina. Salen de las hojas de ruta y los estándares de tiempo."
+      "para_que": "En una máquina, el tiempo de cada trabajo; en paralelas y en el flujo, una matriz trabajo × máquina; en el taller, la ruta de cada trabajo como operaciones tiempo/máquina en orden. Salen de las hojas de ruta y los estándares de tiempo."
     },
     {
-      "dato": "Máquinas",
-      "para_que": "Su nombre y desde cuándo están disponibles (por ejemplo, si terminan un trabajo anterior)."
+      "dato": "Máquinas o centros de trabajo",
+      "para_que": "Su nombre, cuántas máquinas iguales tiene cada centro (taller o flujo flexible) y desde cuándo están disponibles."
     },
     {
-      "dato": "Fechas de entrega y disponibilidad de los trabajos",
-      "para_que": "Necesarias para medir retraso, tardanza y adelanto, y para las reglas EDD, CR y holgura."
+      "dato": "Fechas de entrega, disponibilidad y fecha del pedido",
+      "para_que": "Para medir retraso y tardanza, y para las reglas EDD, CR, holgura y FCFS (el orden de llegada sale de la fecha del pedido)."
     },
     {
-      "dato": "Pesos y prioridades (opcional)",
-      "para_que": "Para dar más importancia a un cliente o trabajo en las medidas ponderadas y en la regla WSPT o el índice de prioridad."
+      "dato": "Operaciones restantes (opcional)",
+      "para_que": "Para la regla S/RO (holgura dividida entre las operaciones que le faltan al trabajo)."
     },
     {
-      "dato": "Costos (opcional)",
-      "para_que": "Costo por unidad de tiempo esperando, en proceso, por retraso y por adelanto de cada trabajo; costo de máquina ociosa u ocupada."
+      "dato": "Tiempos de montaje (opcional, una máquina)",
+      "para_que": "Matriz anterior × siguiente con el tiempo de preparar cada trabajo después de otro, como la limpieza entre colores de pintura."
+    },
+    {
+      "dato": "Pesos, prioridades y costos (opcional)",
+      "para_que": "Para las medidas ponderadas, las reglas WSPT y ATC, el índice de prioridad y los costos de espera, proceso, retraso y adelanto."
     }
   ],
   "supuestos": [
-    "Los tiempos de proceso son conocidos y determinísticos, e incluyen la preparación.",
+    "Los tiempos de proceso son conocidos y determinísticos; los montajes se dan aparte solo en una máquina.",
     "Cada máquina procesa un trabajo a la vez y una operación iniciada no se interrumpe.",
-    "En el flujo, todos los trabajos siguen el mismo orden de máquinas y se programa una permutación (la misma secuencia en todas las máquinas).",
+    "En el flujo se programa una permutación (la misma secuencia en todas las máquinas), como en la clase y en LEKIN.",
+    "En máquinas paralelas cada trabajo se hace completo en una sola máquina; una celda vacía significa que no se puede hacer ahí.",
     "No hay averías ni llegadas nuevas durante el horizonte; si llegan, se vuelve a programar."
   ],
   "pasos": [
     {
       "titulo": "Abre el módulo",
-      "texto": "En la barra lateral elige «Programación de trabajos». Pulsa «Nuevo problema» o abre un ejemplo: taller_cuatro_trabajos, flujo_johnson (Heizer y Render) o flujo_cinco_maquinas. También abre archivos .JOB de WinQSB."
+      "texto": "En la barra lateral elige «Programación de trabajos». Pulsa «Nuevo problema» o abre un ejemplo: una_maquina_tardanza, montajes_cinco_pedidos, paralelas_tres_maquinas, flujo_johnson, flujo_cuatro_maquinas, taller_cuatro_trabajos o taller_flexible. También abre archivos .JOB de WinQSB y .job de LEKIN."
     },
     {
       "titulo": "Elige el tipo de problema",
-      "texto": "«Taller (job shop)» o «Flujo (flow shop)», con el «Número de trabajos» y el «Número de máquinas». Escribe la «Unidad de tiempo»."
+      "texto": "«Una máquina», «Máquinas paralelas», «Flujo (flow shop)» o «Taller (job shop)», con el número de trabajos y de máquinas. Escribe la «Unidad de tiempo»."
     },
     {
-      "titulo": "Datos del taller",
-      "texto": "En «Trabajos» escribe para cada uno las «Operaciones (tiempo/máquina)» en orden, por ejemplo 12/1, 5/3 o 12/Torno, y si aplica «Disponible desde», «Fecha de entrega», «Peso», «Índice de prioridad» y los costos. En «Máquinas» escribe su nombre, «Disponible desde», «Costo ociosa» y «Costo ocupada»."
+      "titulo": "Una máquina",
+      "texto": "En «Trabajos» escribe el «Tiempo de proceso», la «Fecha de entrega» y, si los necesitas, «Disponible desde», «Peso», «Fecha del pedido» (orden de llegada para FCFS) y «Operaciones restantes» (para S/RO). Si hay montajes que dependen de la secuencia, llena la matriz «Tiempos de montaje según la secuencia»: fila = trabajo anterior, columna = el que sigue."
     },
     {
-      "titulo": "Datos del flujo",
-      "texto": "Llena la matriz «Tiempos de proceso (trabajo × máquina)». Las columnas extra de cada trabajo y de cada máquina tienen las fechas de entrega, pesos y costos."
+      "titulo": "Paralelas, flujo y taller",
+      "texto": "En paralelas y en el flujo llena la matriz de tiempos trabajo × máquina (en paralelas, deja vacía la celda si el trabajo no puede ir a esa máquina). En el taller escribe para cada trabajo las «Operaciones (tiempo/máquina)» en orden, por ejemplo 12/1, 5/3 o 12/Torno. «Máquinas iguales» mayor que 1 convierte el centro en flexible."
     },
     {
       "titulo": "Elige el criterio y el método",
-      "texto": "En «Criterio» elige la medida que quieres optimizar (por defecto «Cmax: tiempo total (makespan)»). En el taller, «Método»: «Regla de despacho», «Todas las reglas» o «Generación aleatoria», con la «Regla principal» (FCFS, SPT, EDD, CR, holgura, MWKR, WSPT y otras hasta 15) y el «Desempate». En el flujo, «Método»: CDS, Johnson, Palmer, Gupta, Dannenbring, Hundal y Rajgopal, Ho y Chang, NEH, «Todas las heurísticas», «Generación aleatoria» o «Enumeración completa»."
+      "texto": "En «Criterio» elige la medida: Cmax, tardanza total (ΣT), tardanza media (MT), tardanza máxima, trabajos tardíos, ΣC, tiempo total de montaje (ΣS) y otras. En una máquina y en paralelas, «Método»: una regla, «Todas las reglas», «Generación aleatoria» u «Óptimo exacto». En el flujo: Johnson, CDS, Palmer, Gupta, Dannenbring, Hundal y Rajgopal, Ho y Chang, NEH, todas, aleatoria u «Óptimo (ramificación y acotamiento)». En el taller: una regla, todas, aleatoria, «Cuello de botella móvil» u «Óptimo (programación entera)»."
     },
     {
-      "titulo": "Resuelve y revisa el paso a paso",
-      "texto": "Pulsa «Resolver». Revisa las pestañas «Solución», «Gantt» y «Comparación». El «Paso a paso» muestra las decisiones de despacho en el taller o los subproblemas de CDS en el flujo. Con «Comparar» resuelves con cada regla o heurística."
+      "titulo": "Reglas",
+      "texto": "Las 17 reglas: FCFS, LCFS, SPT, LPT, EDD, CR, MS (holgura mínima), S/RO, MWKR, LWKR, MOPNR, LOPNR, WSPT, ATC, SST (menor montaje), índice de prioridad y al azar, con una regla de desempate. «Prioridades» dinámicas las recalcula cada vez que una máquina queda libre; estáticas, una vez al inicio. En paralelas, «Asignación» decide la máquina: la primera disponible, la de menor tiempo o donde el trabajo termina antes."
+    },
+    {
+      "titulo": "Lee el informe",
+      "texto": "La solución trae la secuencia, las medidas de desempeño y el programa de cada trabajo; el Gantt por máquina y por trabajo; la comparación de todas las reglas (en una máquina, con el óptimo al final) y el paso a paso: los valores de cada regla al inicio, las decisiones de despacho y las iteraciones de Johnson o del cuello de botella móvil."
     }
   ],
   "como_resuelve": [
-    "En el taller, IAQSB programa por despacho sin retrasos innecesarios: en cada momento busca la máquina que puede empezar más temprano, reúne las operaciones que ya están disponibles para ella y elige una con la regla principal; si hay empate, usa la regla de desempate. Repite hasta programar todas las operaciones. Con «Todas las reglas» lo hace con las quince y compara; con «Generación aleatoria» crea muchos programas con prioridades al azar (con la «Semilla» dada) y se queda con el mejor según el criterio.",
-    "En el flujo, Johnson ordena primero los trabajos cuyo menor tiempo está en la primera máquina, de menor a mayor, y al final los que lo tienen en la segunda, de mayor a menor. CDS aplica Johnson a m − 1 problemas de dos máquinas ficticias. Palmer, Gupta, Dannenbring y Hundal-Rajgopal ordenan por índices. NEH inserta trabajos en la mejor posición. Ho y Chang mejora una secuencia por intercambios. La enumeración completa prueba todas las permutaciones y garantiza el óptimo, pero solo es práctica con pocos trabajos.",
-    "Con la secuencia calcula, en Rust, el inicio y fin de cada operación y las 18 medidas de WinQSB: Cmax, terminación media, flujo medio y máximo, espera media y máxima, retraso medio y máximo, tardanza media y máxima, adelanto medio y máximo, número de trabajos tardíos, utilización de las máquinas, trabajo en proceso medio y costos de trabajos, de máquinas y total."
+    "Reglas: Nativo programa por despacho sin retrasos innecesarios. En cada momento busca la máquina que puede empezar más temprano, reúne los trabajos que ya están disponibles para ella y elige el de menor valor de la regla (el desempate decide si empatan). Con montajes, el montaje se hace antes de la operación y SST y ATC lo tienen en cuenta.",
+    "Johnson ordena primero los trabajos cuyo menor tiempo está en la primera máquina, de menor a mayor, y al final los que lo tienen en la segunda, de mayor a menor; con tres máquinas usa dos máquinas ficticias (1 + 2 y 2 + 3). CDS aplica Johnson a m − 1 problemas de dos máquinas ficticias. Palmer, Gupta, Dannenbring y Hundal-Rajgopal ordenan por índices, NEH inserta trabajos en la mejor posición y Ho y Chang mejora por intercambios.",
+    "Óptimo de una secuencia (una máquina y flujo): ramificación y acotamiento. Se arma la secuencia trabajo por trabajo; de la parte programada se conoce el valor exacto y de cada trabajo que falta, una cota de su terminación, así que las ramas que no pueden mejorar se descartan. Con montajes y el criterio de tiempo total de montaje usa la programación dinámica de Held y Karp (agente viajero, abierto o cíclico).",
+    "Óptimo del taller y de las paralelas: el modelo disyuntivo de Manne, resuelto con HiGHS (con la mejor regla como arranque); si llega al tiempo máximo sin probar el óptimo, el informe lo dice y da la brecha.",
+    "Cuello de botella móvil: en cada iteración calcula para cada operación su cabeza y su cola en el grafo disyuntivo, resuelve cada máquina libre como un problema de una máquina con esas cabezas y colas, fija la de mayor retraso y reoptimiza las ya fijadas.",
+    "Con el programa calcula el inicio y el fin de cada operación y 23 medidas: las 18 de WinQSB (Cmax, terminación, flujo, espera, retraso, tardanza y adelanto medios y máximos, trabajos tardíos, utilización, trabajo en proceso y costos) más ΣC, ΣwC, ΣT, ΣwT y el tiempo total de montaje."
   ],
   "interpretar": [
-    "La métrica principal es el criterio elegido. En el ejemplo flujo_johnson (cinco trabajos, dos centros), la secuencia B → E → D → C → A termina en 35 horas, el óptimo para dos máquinas.",
-    "La tabla «Programa de los trabajos» da, por operación, la máquina, el inicio, el fin y el retraso frente a la fecha de entrega. Es la hoja que se entrega al supervisor de planta.",
-    "El Gantt por máquina muestra los tiempos ociosos y el cuello de botella; el Gantt por trabajo muestra cuánto espera cada orden.",
-    "La «Comparación de las reglas» o «de las heurísticas» presenta Cmax, flujo medio, tardanza media y máxima y trabajos tardíos de cada método. Elige con el criterio que importa al negocio: una regla que gana en Cmax puede dejar más pedidos tardíos.",
-    "Los resultados de las heurísticas son buenos pero no garantizan el óptimo; el informe lo indica en el estado. Para pocos trabajos en flujo, la enumeración completa da la referencia exacta."
+    "La métrica principal es el criterio elegido. En el ejemplo una_maquina_tardanza la tardanza total es 96 con SPT, 54 con holgura mínima y 47 en el óptimo (1-4-5-6-3-2-7-8), los mismos valores de la hoja de la clase.",
+    "En flujo_johnson (cinco trabajos, dos centros), la secuencia B → E → D → C → A termina en 35 horas, el óptimo para dos máquinas.",
+    "En montajes_cinco_pedidos, el tiempo total de montaje mínimo es 64 si no hay que volver al primer pedido y 97 si la programación es cíclica.",
+    "La tabla «Programa de los trabajos» da, por operación, la máquina, el inicio, el fin, el retraso y la tardanza. El Gantt por máquina muestra los tiempos ociosos, los montajes y el cuello de botella.",
+    "El estado dice si el resultado es óptimo o heurístico. Una regla que gana en Cmax puede dejar más pedidos tardíos: decide con el criterio que importa al negocio."
   ],
   "industria": [
     {
@@ -165,32 +221,44 @@
       "nombre": "Teoría de restricciones (tambor-amortiguador-cuerda)",
       "tipo": "metodologia",
       "uso": "Programa el cuello de botella y subordina el resto de la planta a su ritmo."
+    },
+    {
+      "nombre": "LEKIN",
+      "tipo": "software",
+      "uso": "Programa académico de la Universidad de Nueva York con seis entornos, reglas, cuello de botella móvil y búsqueda local; Nativo lee sus archivos .job."
     }
   ],
   "alternativas": [
-    "Programación entera mixta o con restricciones (módulo LP-ILP o el lenguaje algebraico de IAQSB) para encontrar el óptimo exacto en problemas pequeños o con restricciones especiales.",
+    "Programación con restricciones (OR-Tools CP-SAT) para talleres grandes con turnos, preparaciones y calendarios.",
     "Metaheurísticas (búsqueda tabú, recocido simulado, algoritmos genéticos) para talleres grandes donde las reglas de despacho se quedan cortas.",
-    "Secuenciación en una sola máquina con reglas SPT, EDD o el algoritmo de Moore cuando hay un único cuello de botella.",
+    "Agente viajero en el módulo de redes (NET) para los montajes que dependen de la secuencia con muchos trabajos.",
+    "Asignación en el módulo de redes (NET) cuando solo hay que decidir qué trabajo va a qué máquina, sin secuencia.",
+    "Teoría de restricciones (módulo TOC) para decidir qué producir cuando hay un cuello de botella, antes de secuenciar.",
     "Balanceo de líneas (módulo FLL) cuando el problema no es secuenciar órdenes sino repartir tareas entre estaciones de una línea."
   ],
   "errores_comunes": [
     "Escribir las operaciones fuera de orden en el taller. El orden de la lista es la ruta del trabajo.",
-    "Usar la regla de Johnson con tres o más máquinas como si diera el óptimo. Para m máquinas es una heurística (CDS la usa como subproblema).",
-    "Elegir la regla por costumbre (FCFS) sin mirar la comparación: con fechas de entrega exigentes, EDD o CR suelen reducir mucho los trabajos tardíos.",
-    "Olvidar las fechas de entrega y luego leer tardanzas en cero como buen desempeño.",
-    "Confiar en la enumeración completa con muchos trabajos: con 10 trabajos ya son más de 3.6 millones de secuencias."
+    "Usar la regla de Johnson con tres o más máquinas como si diera el óptimo. Para m máquinas es una heurística (CDS la usa como subproblema); el óptimo de permutación sale con ramificación y acotamiento.",
+    "Elegir la regla por costumbre (FCFS) sin mirar la comparación: con fechas de entrega exigentes, EDD, MS o ATC suelen reducir mucho la tardanza.",
+    "Confundir la tardanza total (ΣT) con la media (MT): la media es la total dividida entre el número de trabajos (si los pesos son 1).",
+    "Con montajes, no decidir si la programación es cíclica: volver al primer trabajo agrega un montaje más.",
+    "Olvidar las fechas de entrega y luego leer tardanzas en cero como buen desempeño."
   ],
   "profesor": {
     "objetivos": [
       "Aplicar a mano la regla de Johnson y las reglas de despacho SPT, EDD y CR.",
       "Calcular e interpretar Cmax, flujo medio, tardanza y utilización con un diagrama de Gantt.",
       "Comparar heurísticas de flujo (CDS, Palmer, NEH) y explicar por qué no garantizan el óptimo.",
-      "Elegir el criterio de programación según la estrategia de la empresa."
+      "Elegir el criterio de programación según la estrategia de la empresa.",
+      "Resolver una máquina con montajes que dependen de la secuencia como un agente viajero y el taller con el cuello de botella móvil."
     ],
     "actividades": [
-      "Con flujo_johnson, aplicar la regla de Johnson a mano, dibujar el Gantt y verificar el Cmax de 35 con IAQSB.",
-      "Con taller_cuatro_trabajos, resolver con «Todas las reglas» y discutir por qué SPT y EDD ganan en criterios distintos.",
-      "Con flujo_cinco_maquinas, comparar «Todas las heurísticas» con la «Enumeración completa» y medir la brecha de cada heurística frente al óptimo."
+      "Con una_maquina_tardanza, aplicar a mano FCFS, SPT, LPT, EDD y holgura mínima, y comparar con «Todas las reglas» y el óptimo.",
+      "Con flujo_johnson, aplicar la regla de Johnson a mano, dibujar el Gantt y verificar el Cmax de 35.",
+      "Con flujo_cuatro_maquinas, hacer CDS a mano y comparar con el óptimo de ramificación y acotamiento.",
+      "Con montajes_cinco_pedidos, comparar SST con el óptimo de Held y Karp, abierto y cíclico.",
+      "Con taller_cuatro_trabajos, comparar las reglas, el cuello de botella móvil y el óptimo por programación entera.",
+      "Abrir un ejemplo de LEKIN (.job) y resolverlo en Nativo con los mismos métodos."
     ],
     "preguntas": [
       "¿Por qué SPT minimiza el flujo medio en una máquina y no necesariamente la tardanza máxima?",
@@ -231,6 +299,22 @@
     {
       "termino": "Diagrama de Gantt",
       "definicion": "Gráfico de barras en el tiempo que muestra cuándo se procesa cada operación en cada máquina."
+    },
+    {
+      "termino": "Montaje dependiente de la secuencia",
+      "definicion": "Tiempo de preparación que depende de qué trabajo se hizo antes, como la limpieza entre dos colores."
+    },
+    {
+      "termino": "Máquinas paralelas",
+      "definicion": "Varias máquinas que pueden hacer el mismo trabajo; cada trabajo se hace completo en una de ellas."
+    },
+    {
+      "termino": "Cuello de botella móvil",
+      "definicion": "Heurística que programa el taller máquina por máquina, empezando por la que más retrasa."
+    },
+    {
+      "termino": "Holgura",
+      "definicion": "Fecha de entrega menos el tiempo actual menos el trabajo que falta; la regla MS elige la menor."
     }
   ],
   "referencias": [
@@ -246,6 +330,17 @@
     "gifflerthompson1960",
     "pinedo2016",
     "heizerrender2014",
-    "chang2003"
+    "chang2003",
+    "vepsalainen1987",
+    "adams1988",
+    "carlier1982",
+    "manne1960",
+    "heldkarp1962",
+    "ignallschrage1965",
+    "arango2022maquina",
+    "arango2021flowshop",
+    "arango2021montajes",
+    "arango2021jobshop",
+    "arango2021paralelas"
   ]
 }

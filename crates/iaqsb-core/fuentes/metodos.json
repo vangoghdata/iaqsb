@@ -1395,6 +1395,204 @@
           "para": "Gráficos de control y capacidad del proceso (caps. 6 a 9)"
         }
       ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "single_machine",
+          "parallel_machines"
+        ]
+      },
+      "refs": [
+        {
+          "id": "panwalkar1977",
+          "para": "Reglas de prioridad"
+        },
+        {
+          "id": "pinedo2016",
+          "para": "Una máquina y máquinas paralelas"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "single_machine"
+        ]
+      },
+      "refs": [
+        {
+          "id": "arango2022maquina",
+          "para": "Reglas de secuenciación en máquina sola, como en clase"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "rule": [
+          "atc"
+        ]
+      },
+      "refs": [
+        {
+          "id": "vepsalainen1987",
+          "para": "Regla ATC (costo aparente de tardanza)"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "job_shop"
+        ],
+        "shop_method": [
+          "shifting_bottleneck"
+        ]
+      },
+      "refs": [
+        {
+          "id": "adams1988",
+          "para": "Cuello de botella móvil"
+        },
+        {
+          "id": "carlier1982",
+          "para": "Subproblema de una máquina con cabezas y colas"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "job_shop"
+        ],
+        "shop_method": [
+          "optimal"
+        ]
+      },
+      "refs": [
+        {
+          "id": "manne1960",
+          "para": "Modelo disyuntivo de programación entera"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "parallel_machines"
+        ],
+        "machine_method": [
+          "optimal"
+        ]
+      },
+      "refs": [
+        {
+          "id": "manne1960",
+          "para": "Modelo disyuntivo de programación entera"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "single_machine"
+        ],
+        "machine_method": [
+          "optimal"
+        ]
+      },
+      "refs": [
+        {
+          "id": "ignallschrage1965",
+          "para": "Ramificación y acotamiento"
+        },
+        {
+          "id": "heldkarp1962",
+          "para": "Montajes que dependen de la secuencia (agente viajero)"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "flow_shop"
+        ],
+        "flow_method": [
+          "enumeration"
+        ]
+      },
+      "refs": [
+        {
+          "id": "ignallschrage1965",
+          "para": "Ramificación y acotamiento sobre las permutaciones"
+        }
+      ]
+    },
+    {
+      "modulo": "job",
+      "si": {
+        "problem_type": [
+          "flow_shop"
+        ],
+        "flow_method": [
+          "johnson",
+          "cds"
+        ]
+      },
+      "refs": [
+        {
+          "id": "arango2021flowshop",
+          "para": "Regla de Johnson para 2, 3 y m etapas, como en clase"
+        }
+      ]
+    },
+    {
+      "modulo": "toc",
+      "si": {
+        "problem_type": [
+          "mezcla"
+        ]
+      },
+      "refs": [
+        {
+          "id": "goldratt1984",
+          "para": "Throughput, cuello de botella y los cinco pasos"
+        },
+        {
+          "id": "goldratt1990",
+          "para": "Contabilidad del throughput y mezcla de productos"
+        },
+        {
+          "id": "arango2022toc",
+          "para": "Medidas de la teoría de restricciones, como en clase"
+        }
+      ]
+    },
+    {
+      "modulo": "toc",
+      "si": {
+        "problem_type": [
+          "kanban"
+        ]
+      },
+      "refs": [
+        {
+          "id": "monden2012",
+          "para": "Número de contenedores kanban"
+        },
+        {
+          "id": "arango2022jit",
+          "para": "Fórmula de los kanbans, como en clase"
+        }
+      ]
     }
   ]
 }

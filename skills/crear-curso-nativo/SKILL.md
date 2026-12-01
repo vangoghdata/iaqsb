@@ -35,6 +35,10 @@ Un curso es una lista de temas. Antes de crear uno, mira la biblioteca: `iaqsb -
 - Las librerías que use el código van en `calculo.paquetes` (o `ajuste.paquetes`).
 - El formato exacto de `guia.json` está en `crates/iaqsb-core/guias/ESQUEMA.md`: usa solo esos campos (la validación rechaza los demás).
 
+## En la web
+
+Si la persona prefiere Claude o ChatGPT en la web, `iaqsb --json llamar course_context` da el archivo de contexto (`content`) que se sube a un proyecto; el curso vuelve como `.zip` y se abre en la app con «Abrir un .ncourse o un .zip».
+
 ## Reglas
 
 - **Exactitud:** cada ejemplo debe reproducir el resultado de su fuente (libro, diapositiva, Excel). Si no hay resultado publicado, compáralo con otra implementación independiente (otra fórmula, R, Python, el módulo equivalente de Nativo).

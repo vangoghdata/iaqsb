@@ -18,7 +18,7 @@ macro_rules! guias {
 }
 
 const GUIAS: &[(&str, &str)] = guias!(
-    "lp", "gp", "qp", "nlp", "dp", "net", "da", "pert", "mkp", "qa", "qss", "its", "inv", "fin", "fc", "st", "ap", "pmp", "mrp", "mrp2", "job", "fll", "qcc", "asa", "vrp", "alm", "kpi", "modo",
+    "lp", "gp", "qp", "nlp", "dp", "net", "da", "pert", "mkp", "qa", "qss", "its", "inv", "fin", "fc", "st", "ap", "pmp", "mrp", "mrp2", "job", "toc", "fll", "qcc", "asa", "vrp", "alm", "kpi", "modo",
 );
 
 /// Módulos que tienen guía.

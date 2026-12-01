@@ -8,8 +8,10 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 - **Material de clase:** las diapositivas y los talleres del curso Taller de Producción y Logística de la carrera de Ingeniería Industrial de la Universidad Nacional de Colombia se citan por su profesor: Sarache (2026a, b, c…) en logística y Arango Marín (2020, 2021) en programa maestro y MRP II, aunque la diapositiva a su vez cite un libro; si la diapositiva nombra la fuente original (Bronson, Ballou, Taha), se cita también. El año de las diapositivas de Arango Marín sale de los metadatos de los archivos y queda por verificar.
 - **Métodos:** cada informe cita los métodos que usó. Los módulos de logística lo hacen desde su código y los demás con las reglas de `crates/iaqsb-core/fuentes/metodos.json` (resumidas abajo).
 
-## Referencias (182, 24 por verificar)
+## Referencias (198, 40 por verificar)
 
+- Adams, J., Balas, E. y Zawack, D. (1988). The shifting bottleneck procedure for job shop scheduling. *Management Science*, *34*(3), 391–401. https://doi.org/10.1287/mnsc.34.3.391 **[Por verificar: Confirmar el DOI en Crossref.]**  
+  `adams1988` · Procedimiento del cuello de botella móvil para minimizar el Cmax en el taller.
 - Ahuja, R. K., Magnanti, T. L. y Orlin, J. B. (1993). *Network flows: Theory, algorithms, and applications*. Prentice Hall.  
   `ahuja1993` · Flujo en redes; transformación de nodos con costo o capacidad en arcos (división del nodo).
 - American Society for Quality. (2018a). *Sampling procedures and tables for inspection by attributes (ANSI/ASQ Z1.4-2003 [R2018])*. https://asq.org/quality-press/display-item?item=T1164 — _Designación vigente confirmada: ASQ la llama "THIS IS THE CURRENT EDITION OF Z1.4" (publicada 2018, 94 p.) y la ANSI Webstore (https://webstore.ansi.org/standards/asq/ansiasqz12003r2018) la marca "Most recent", reemplazando a la R2013. ASQ la escribe "ASQ/ANSI Z1.4:2003 (R2018)". Autor y editor coinciden (ASQ), por eso se omite la editorial. Sin ISBN publicado._  
@@ -24,8 +26,24 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `arango2021gozinto` · Matrices de entrada (LM, Ds, Ifd, Exd, Opd, Ipr, Reo, Tpr, Ctr, Fcal) y operaciones del MRP II por el método Gozinto, con el ejemplo de los estantes.
 - Arango Marín, J. A. (2021c). *Procedimiento MRP* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2017, última modificación en 2021); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
   `arango2021mrp` · Procedimiento MRP paso a paso (necesidades brutas y netas con stock de seguridad, recepciones programadas, lanzamiento de órdenes) y ejercicio de siete artículos resuelto en Excel.
-- Arango Marín, J. A. (2022). *Pronósticos por suavización exponencial* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2020, última modificación en 2022) y del pie de las diapositivas (14/10/2022); confirmar la versión usada en el curso.]** — _Diapositivas del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos del archivo (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+- Arango Marín, J. A. (2021d). *Secuenciación en Flow Shop* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2016, última modificación en 2021); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2021flowshop` · Regla de Johnson para dos y tres etapas, CDS (Campbell) para m etapas y ejemplo de cinco trabajos en cuatro máquinas.
+- Arango Marín, J. A. (2021e). *Secuenciación en máquinas paralelas* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2016, última modificación en 2021); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2021paralelas` · Máquinas idénticas, relacionadas y no relacionadas, y asignación de trabajos a máquinas.
+- Arango Marín, J. A. (2021f). *Secuenciación en sistemas orientados al proceso* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2015, última modificación en 2021); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2021jobshop` · Job shop, grafo disyuntivo, programación disyuntiva y cuello de botella móvil.
+- Arango Marín, J. A. (2021g). *Secuenciación en una máquina con tiempos de montaje dependientes de la secuencia* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2016, última modificación en 2021); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2021montajes` · Montajes que dependen de la secuencia como un agente viajero, con el ejemplo de cinco pedidos.
+- Arango Marín, J. A. (2022a). *El control de la producción* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2011, última modificación en 2022); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2022control` · Subsistemas de regulación y control, trazabilidad y criterios de calidad de un sistema de trazabilidad.
+- Arango Marín, J. A. (2022b). *Justo a tiempo* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2020, última modificación en 2022); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2022jit` · Sistemas empujar y halar, kanban y cálculo del número de contenedores kanban.
+- Arango Marín, J. A. (2022c). *Pronósticos por suavización exponencial* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2020, última modificación en 2022) y del pie de las diapositivas (14/10/2022); confirmar la versión usada en el curso.]** — _Diapositivas del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos del archivo (Jaime Antero Arango Marín) y el pie de las diapositivas._  
   `arango2022suavizacion` · Suavización exponencial simple, Holt y Holt-Winters con ses(), holt() y hw() del paquete forecast de R; conjuntos de entrenamiento y prueba, accuracy() y comparación con el pronóstico ingenuo.
+- Arango Marín, J. A. (2022d). *Secuenciación en máquina sola* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2016, última modificación en 2022); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2022maquina` · Reglas de secuenciación (FCFS, SPT, LPT, EDD, holgura mínima), clasificación de algoritmos y ejemplo de ocho trabajos con tardanza total resuelto en Excel.
+- Arango Marín, J. A. (2022e). *Teoría de restricciones* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2011, última modificación en 2022); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
+  `arango2022toc` · Meta de la empresa, medidas de las finanzas y de las operaciones (throughput, inventario y gasto de operación) y enfoque sistemático de la TOC.
 - Arango Marín, J. A. (2024). *Modelos ARIMA* [Diapositivas de clase del curso Taller de Producción y Logística, Ingeniería Industrial]. Universidad Nacional de Colombia. **[Por verificar: El año sale de los metadatos del archivo (creado en 2020, última modificación en 2024); confirmar la versión usada en el curso.]** — _Diapositivas y hojas de cálculo del curso Taller de Producción y Logística de Ingeniería Industrial de la Universidad Nacional de Colombia, entregadas por un estudiante del curso. Autor según los metadatos de los archivos (Jaime Antero Arango Marín) y el pie de las diapositivas._  
   `arango2024arima` · ARIMA y ARIMA estacional con auto.arima en R, comparación con ETS y modelos TBATS, con los datos de fpp2.
 - Arcus, A. L. (1965). A computer method of sequencing operations for assembly lines. *International Journal of Production Research*, *4*(4), 259–277. https://doi.org/10.1080/00207546508919982 — _Corrección: el registro del editor (Taylor & Francis vía Crossref) fecha el número en 1965 y el título no lleva el prefijo 'COMSOAL:'; suele citarse como 1966 con ese prefijo. Se mantiene el id arcus1966 para no romper referencias, pero el año citado es 1965._  
@@ -64,8 +82,10 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `brown1959` · Suavizamiento exponencial simple y doble.
 - Campbell, H. G., Dudek, R. A. y Smith, M. L. (1970). A heuristic algorithm for the n job, m machine sequencing problem. *Management Science*, *16*(10), B630–B637. https://doi.org/10.1287/mnsc.16.10.B630 — _En el título original n y m van en cursiva._  
   `campbell1970` · Heurística CDS para el taller de flujo (flow shop) de m máquinas.
+- Carlier, J. (1982). The one-machine sequencing problem. *European Journal of Operational Research*, *11*(1), 42–47. https://doi.org/10.1016/0377-2217(82)90040-X **[Por verificar: Confirmar el DOI en Crossref.]**  
+  `carlier1982` · Una máquina con fechas de liberación y colas: algoritmo de Schrage y cota del programa con interrupciones.
 - Chang, Y.-L. y Desai, K. (2003). *WinQSB: Decision support software for MS/OM (Version 2.0)*. Wiley. **[Por verificar: Solo se halló en librerías; falta confirmar título exacto y autores en un catálogo.]**  
-  `chang2003` · Manual de WinQSB 2.0: métodos y formatos que IAQSB reproduce.
+  `chang2003` · Manual de WinQSB 2.0: métodos y formatos que Nativo reproduce.
 - Charnes, A. y Cooper, W. W. (1954). The stepping stone method of explaining linear programming calculations in transportation problems. *Management Science*, *1*(1), 49–69. https://doi.org/10.1287/mnsc.1.1.49  
   `charnescooper1954` · Método del salto de piedra en piedra (ciclos de mejora).
 - Charnes, A. y Cooper, W. W. (1961). *Management models and industrial applications of linear programming*. Wiley. — _Obra en 2 volúmenes (New York: Wiley, 1961; LCCN 61014807). El catálogo no da ISBN (es anterior al ISBN)._  
@@ -84,7 +104,7 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `croes1958` · Mejora por intercambio de dos arcos (2-opt).
 - Croston, J. D. (1972). Forecasting and stock control for intermittent demands. *Operational Research Quarterly*, *23*(3), 289–303. — _Volumen, número y páginas confirmados en EconBiz. La revista se llama hoy Journal of the Operational Research Society. No se pone DOI porque no se pudo confirmar._  
   `croston1972` · Pronóstico de demanda intermitente (método de Croston).
-- Crozet, S. (2026). *nalgebra* (Versión 0.35.0) [Software]. https://github.com/dimforge/nalgebra — _Versión 0.35.0, publicada el 24 de mayo de 2026 en crates.io (docs.rs); es la que fija Cargo.lock en IAQSB. Autor según Cargo.toml del crate: Sébastien Crozet; licencia Apache-2.0. Corrección: el sitio oficial es https://nalgebra.rs, no nalgebra.org. Se añade el campo «version», que no está en FORMATO.md, para la mención APA «(Versión 0.35.0) [Software]»._  
+- Crozet, S. (2026). *nalgebra* (Versión 0.35.0) [Software]. https://github.com/dimforge/nalgebra — _Versión 0.35.0, publicada el 24 de mayo de 2026 en crates.io (docs.rs); es la que fija Cargo.lock en Nativo. Autor según Cargo.toml del crate: Sébastien Crozet; licencia Apache-2.0. Corrección: el sitio oficial es https://nalgebra.rs, no nalgebra.org. Se añade el campo «version», que no está en FORMATO.md, para la mención APA «(Versión 0.35.0) [Software]»._  
   `nalgebra` · Álgebra lineal (cadenas de Markov, regresión).
 - Dannenbring, D. G. (1977). An evaluation of flow shop sequencing heuristics. *Management Science*, *23*(11), 1174–1182. https://doi.org/10.1287/mnsc.23.11.1174  
   `dannenbring1977` · Heurística de Dannenbring (aproximación rápida, RA) para el taller de flujo.
@@ -136,6 +156,10 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `gifflerthompson1960` · Generación de programas activos en el taller de trabajos (job shop) con reglas de despacho.
 - Gillett, B. E. y Miller, L. R. (1974). A heuristic algorithm for the vehicle-dispatch problem. *Operations Research*, *22*(2), 340–349. https://doi.org/10.1287/opre.22.2.340  
   `gillettmiller1974` · Método del barrido (sweep).
+- Goldratt, E. M. (1990). *The haystack syndrome: Sifting information out of the data ocean*. North River Press. **[Por verificar: Confirmar la edición, el ISBN y el capítulo del ejemplo de los productos P y Q.]**  
+  `goldratt1990` · Contabilidad del throughput y el ejemplo de los productos P y Q con un recurso restrictivo.
+- Goldratt, E. M. y Cox, J. (1984). *The goal: Excellence in manufacturing*. North River Press. **[Por verificar: Confirmar la edición y el ISBN.]**  
+  `goldratt1984` · La meta de la empresa, el cuello de botella y los cinco pasos de la teoría de restricciones.
 - Gomory, R. E. (1958). Outline of an algorithm for integer solutions to linear programs. *Bulletin of the American Mathematical Society*, *64*(5), 275–278. https://doi.org/10.1090/S0002-9904-1958-10224-4 — _Datos confirmados en Crossref (DOI)._  
   `gomory1958` · Planos de corte para programación entera.
 - Gordon, G. (1961). A general purpose systems simulation program. En *Proceedings of the December 12–14, 1961, Eastern Joint Computer Conference: Computers—Key to total systems control* (pp. 87–104). Association for Computing Machinery. https://doi.org/10.1145/1460764.1460768 — _Título, autor, actas, páginas, editorial y DOI confirmados en Crossref (AFIPS '61 Eastern, publicado por ACM). Gordon trabajaba entonces en IBM, según la reseña de la IEEE Computer Society (https://history.computer.org/pioneers/gordon.html); el programa que describe se convirtió en GPSS._  
@@ -169,7 +193,7 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 - Holt, C. C., Modigliani, F., Muth, J. F. y Simon, H. A. (1960). *Planning production, inventories, and work force*. Prentice-Hall. — _Los catálogos también registran contribuciones de C. P. Bonini (no es coautor principal). Serie Prentice-Hall International Series in Management; Englewood Cliffs, N.J. No se encontró ISBN (anterior al sistema ISBN)._  
   `holt1960` · Planificación agregada de la producción.
 - Huangfu, Q. y Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, *10*(1), 119–142. https://doi.org/10.1007/s12532-017-0130-5  
-  `huangfuhall2018` · HiGHS: el solucionador lineal y entero que usa IAQSB.
+  `huangfuhall2018` · HiGHS: el solucionador lineal y entero que usa Nativo.
 - Hundal, T. S. y Rajgopal, J. (1988). An extension of Palmer's heuristic for the flow shop scheduling problem. *International Journal of Production Research*, *26*(6), 1119–1124. https://doi.org/10.1080/00207548808947922  
   `hundalrajgopal1988` · Heurística de Hundal y Rajgopal (extensión de Palmer) para el taller de flujo.
 - Hurwicz, L. (1951). *Optimality criteria for decision making under ignorance* (Discussion Paper Statistics No. 370). Cowles Commission. **[Por verificar: No se encontró la ficha del archivo de Cowles ni un catálogo para el Discussion Paper Statistics No. 370; solo hay citas secundarias.]** — _Alternativa verificable: Arrow, K. J. y Hurwicz, L. (1977). Appendix: An optimality criterion for decision-making under ignorance. En K. J. Arrow y L. Hurwicz (Eds.), Studies in resource allocation processes (pp. 461–472). Cambridge University Press. https://doi.org/10.1017/CBO9780511752940.015. Otro documento de Hurwicz en el archivo de Cowles, Statistics 355 (feb. 1951), es otro trabajo ("The generalized Bayes-minimax principle")._  
@@ -182,6 +206,8 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `hyndmankoehler2006` · Medidas de error de pronóstico: MAD, MSE y MAPE.
 - Hyndman, R. J., Koehler, A. B., Snyder, R. D. y Grose, S. (2002). A state space framework for automatic forecasting using exponential smoothing methods. *International Journal of Forecasting*, *18*(3), 439–454. — _Volumen, número y páginas confirmados en RePEc y EconBiz. No se pone DOI porque no se pudo confirmar._  
   `hyndman2002ets` · Modelos ETS en espacio de estados con innovaciones y selección automática.
+- Ignall, E. y Schrage, L. (1965). Application of the branch and bound technique to some flow-shop scheduling problems. *Operations Research*, *13*(3), 400–412. https://doi.org/10.1287/opre.13.3.400 **[Por verificar: Confirmar el DOI en Crossref.]**  
+  `ignallschrage1965` · Ramificación y acotamiento para secuencias de flujo con cotas por máquina.
 - Instituto Colombiano de Normas Técnicas y Certificación. (1999). *Estiba intercambiable de madera, no reversible, de cuatro entradas (NTC 4680)*. ICONTEC.  
   `ntc4680` · Estiba estándar colombiana de 1200 × 1000 mm.
 - Jacobs, F. R. y Weston, F. C., Jr. (2007). Enterprise resource planning (ERP)—A brief history. *Journal of Operations Management*, *25*(2), 357–363. https://doi.org/10.1016/j.jom.2006.11.005 — _Título, autores, revista, volumen, número, páginas y DOI confirmados en Crossref (publicado en línea el 12 de diciembre de 2006; número impreso de marzo de 2007). El segundo autor figura como F. C. «Ted» Weston, Jr._  
@@ -228,12 +254,16 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `long2003` · Importancia económica del transporte; unitarización de la carga.
 - Malcolm, D. G., Roseboom, J. H., Clark, C. E. y Fazar, W. (1959). Application of a technique for research and development program evaluation. *Operations Research*, *7*(5), 646–669. https://doi.org/10.1287/opre.7.5.646  
   `malcolm1959` · Técnica PERT: tres estimaciones de duración y media y varianza de la distribución beta.
+- Manne, A. S. (1960). On the job-shop scheduling problem. *Operations Research*, *8*(2), 219–223. https://doi.org/10.1287/opre.8.2.219 **[Por verificar: Confirmar el DOI en Crossref.]**  
+  `manne1960` · Modelo de programación entera con restricciones disyuntivas para el taller.
 - Markov, A. A. (1906). Rasprostranenie zakona bol'shikh chisel na velichiny, zavisyashchie drug ot druga [Extensión de la ley de los grandes números a magnitudes que dependen unas de otras]. *Izvestiya Fiziko-matematicheskogo obshchestva pri Kazanskom universitete*. **[Por verificar: Confirmar en una fuente primaria (el fascículo original, zbMATH o MathSciNet) la serie (2.ª), el volumen (15) y las páginas (135–156), que solo aparecen en citas secundarias. La Encyclopaedia of Mathematics y Seneta (2006) confirman el trabajo de 1906 en el boletín de la Sociedad Físico-Matemática de Kazán y que en él aparecen por primera vez las cadenas de Markov.]** — _Hay una traducción al inglés reimpresa en el Journal Électronique d'Histoire des Probabilités et de la Statistique, 2(1b), 2006 (EuDML 128778), que no se pudo consultar._  
   `markov1906` · Origen de las cadenas de Markov.
 - Markowitz, H. (1952). Portfolio selection. *The Journal of Finance*, *7*(1), 77–91. https://doi.org/10.1111/j.1540-6261.1952.tb01525.x  
   `markowitz1952` · Cartera de mínimo riesgo (modelo media-varianza).
 - Miller, C. E., Tucker, A. W. y Zemlin, R. A. (1960). Integer programming formulation of traveling salesman problems. *Journal of the ACM*, *7*(4), 326–329. https://doi.org/10.1145/321043.321046  
   `miller1960` · Agente viajero: restricciones MTZ u_i − u_j + p·x_ij ≤ p − 1 (ciudad base 0 y n ciudades; p = n). Con N = n + 1 nodos es la forma de la clase: U_i − U_j + (N − 1)·X_ij ≤ N − 2.
+- Monden, Y. (2012). *Toyota production system: An integrated approach to just-in-time* (4.ª ed.). CRC Press. **[Por verificar: Confirmar el ISBN de la 4.ª edición.]**  
+  `monden2012` · Sistema de producción Toyota, kanban y cálculo del número de kanbans.
 - Montgomery, D. C. (2004). *Control estadístico de la calidad* (3.ª ed.). Limusa Wiley. — _Traducción de Rodolfo Piña García de Introduction to statistical quality control. Los catálogos registran reimpresiones de la 3.ª edición (2006, 2008, 2013, 2016) con el mismo ISBN 978-968-18-6234-3 (ISBN-10 968-18-6234-1)._  
   `montgomery2004` · Control estadístico de la calidad (traducción al español).
 - Montgomery, D. C. (2020). *Introduction to statistical quality control* (8.ª ed.). Wiley. — _El año es 2020 (John Wiley & Sons, Hoboken, NJ). Los catálogos usan varios ISBN según el formato: 9781119723097 (rústica) y 9781119657071. No se confirmó 9781119399308 en ningún catálogo._  
@@ -241,7 +271,7 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 - Mora García, L. A. (2008). *Indicadores de la gestión logística* (2.ª ed.). Ecoe Ediciones.  
   `mora2008` · Indicadores clave de la gestión logística.
 - Müller, S. (s. f.). *anofox-forecast (versión 0.21)* [Software]. https://github.com/sipemu/anofox-forecast — _Autor, versión y licencia (MIT) según los metadatos del paquete en crates.io._  
-  `anofox2026` · Biblioteca de pronósticos en Rust (AutoARIMA, AutoETS, TBATS, Theta, Croston): el motor nativo de IAQSB.
+  `anofox2026` · Biblioteca de pronósticos en Rust (AutoARIMA, AutoETS, TBATS, Theta, Croston): el motor nativo de Nativo.
 - Nawaz, M., Enscore, E. E., Jr. y Ham, I. (1983). A heuristic algorithm for the m-machine, n-job flow-shop sequencing problem. *Omega*, *11*(1), 91–95. https://doi.org/10.1016/0305-0483(83)90088-9  
   `neh1983` · Heurística NEH para el taller de flujo.
 - Nocedal, J. y Wright, S. J. (2006). *Numerical optimization* (2.ª ed.). Springer. https://doi.org/10.1007/978-0-387-40065-5  
@@ -342,6 +372,8 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
   `triggleach1967` · Suavizamiento exponencial con tasa de respuesta adaptativa.
 - Vazsonyi, A. (1954). The use of mathematics in production and inventory control. *Management Science*, *1*(1), 70–85. https://doi.org/10.1287/mnsc.1.1.70  
   `vazsonyi1954` · Matriz de requerimientos totales («Gozinto») para explotar listas de materiales.
+- Vepsalainen, A. P. J. y Morton, T. E. (1987). Priority rules for job shops with weighted tardiness costs. *Management Science*, *33*(8), 1035–1047. https://doi.org/10.1287/mnsc.33.8.1035 **[Por verificar: Confirmar el DOI en Crossref.]**  
+  `vepsalainen1987` · Regla ATC (costo aparente de tardanza) para la tardanza ponderada.
 - Vidal, T. (2022). Hybrid genetic search for the CVRP: Open-source implementation and SWAP* neighborhood. *Computers & Operations Research*, *140*, Artículo 105643. https://doi.org/10.1016/j.cor.2021.105643  
   `vidal2022` · Estado del arte en metaheurísticas para el CVRP (HGS).
 - Vollmann, T. E., Berry, W. L., Whybark, D. C. y Jacobs, F. R. (2005). *Manufacturing planning and control systems for supply chain management* (5.ª ed.). McGraw-Hill. — _Edición, año, editorial e ISBN confirmados en el catálogo de la biblioteca de East Carolina University (LCCN 2004275109). Hay impresiones con otros ISBN (0-07-112133-1, internacional; 0-07-229990-8, con el título corto Manufacturing planning and control for supply chain management)._  
@@ -380,16 +412,16 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 | Módulo | Ejemplo | Origen | Fuente | Estado |
 |---|---|---|---|---|
 | lp | Wyndor Glass (Hillier y Lieberman) | Libro o artículo | Hillier y Lieberman (2015a), cap. 3, secc. 3.1, ejemplo prototipo de Wyndor Glass Co. | Verificada |
-| lp | Dieta mínima | Original de IAQSB | Dieta de dos alimentos escrita para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| lp | Producción con lotes enteros | Original de IAQSB | Producción de mesas y sillas en lotes enteros, escrita para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| lp | Mochila binaria | Original de IAQSB | Mochila binaria de cuatro artículos, escrita para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| lp | Dieta mínima | Original de Nativo | Dieta de dos alimentos escrita para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| lp | Producción con lotes enteros | Original de Nativo | Producción de mesas y sillas en lotes enteros, escrita para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| lp | Mochila binaria | Original de Nativo | Mochila binaria de cuatro artículos, escrita para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
 | net | Powerco: distribución de energía (Winston) | Libro o artículo | Winston (2004), secc. 7.1, ejemplo Powerco | Por verificar: Confirmar número de página en la 4.ª ed. (el ejemplo y sus datos coinciden con las notas de curso que siguen el capítulo 7 de Winston). |
-| net | Asignación de máquinas | Original de IAQSB | Matriz didáctica de 4 × 4 escrita para IAQSB; la misma matriz circula en tutoriales del método húngaro sin autor identificable. | Verificada |
+| net | Asignación de máquinas | Original de Nativo | Matriz didáctica de 4 × 4 escrita para Nativo; la misma matriz circula en tutoriales del método húngaro sin autor identificable. | Verificada |
 | net | Parque Seervada: ruta más corta | Libro o artículo | Hillier y Lieberman (2015a), cap. 10, ejemplo prototipo del Parque Seervada (ruta más corta) | Por verificar: Confirmar el número de sección (10.3 en la 10.ª ed.). |
 | net | Parque Seervada: viajes de tranvía | Libro o artículo | Hillier y Lieberman (2015a), cap. 10, Parque Seervada (flujo máximo de tranvías) | Por verificar: Confirmar el número de sección (10.5 en la 10.ª ed.). |
 | net | Parque Seervada: cableado telefónico | Libro o artículo | Hillier y Lieberman (2015a), cap. 10, Parque Seervada (líneas telefónicas) | Por verificar: Confirmar el número de sección (10.4 en la 10.ª ed.). |
-| net | Ruta de ventas | Original de IAQSB | Cinco ciudades del Perú con distancias por carretera aproximadas (km), redondeadas para el ejemplo; no son datos oficiales. | Verificada |
-| net | Transbordo con almacén | Original de IAQSB | Red pequeña con dos fábricas, un almacén con un arco acotado y dos tiendas, escrita para IAQSB. | Verificada |
+| net | Ruta de ventas | Original de Nativo | Cinco ciudades del Perú con distancias por carretera aproximadas (km), redondeadas para el ejemplo; no son datos oficiales. | Verificada |
+| net | Transbordo con almacén | Original de Nativo | Red pequeña con dos fábricas, un almacén con un arco acotado y dos tiendas, escrita para Nativo. | Verificada |
 | net | Transbordo caso 1: sin costo en los nodos (clase) | Diapositivas de clase | Sarache (2026e), diapositivas 16–19 (caso 1: sin costo ni capacidad en los nodos) | Verificada |
 | net | Transbordo caso 2: con costo en los nodos (clase) | Diapositivas de clase | Sarache (2026e), diapositivas 20–24 (caso 2: con costo en los nodos de transbordo) | Verificada |
 | net | Transbordo caso 3: capacidad en los nodos (clase) | Diapositivas de clase | Sarache (2026e), diapositivas 25–27 (caso 3: capacidad en los nodos) | Verificada |
@@ -407,21 +439,21 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 | pert | Reliable Construction con tres estimaciones (Hillier) | Libro o artículo | Hillier y Lieberman (2015a), cap. 22 (en línea), Reliable Construction Co. con tres estimaciones (secc. 22.4 en ediciones anteriores) | Por verificar: Confirmar en el texto de la 10.ª ed. que las tres estimaciones están en la secc. 22.4. |
 | pert | General Foundry: control de costos (Render) | Libro o artículo | Render et al. (2018), cap. 11, secc. 11.1–11.2, General Foundry, Inc. (PERT/costo) | Por verificar: Confirmar en el libro el presupuesto por actividad y la tabla de seguimiento de costos. |
 | gp | Harrison Electric (Render) | Libro o artículo | Render et al. (2018), cap. 10, secc. 10.3, Harrison Electric Company (programación por metas) | Por verificar: Confirmar los números de tabla y la página en el libro. |
-| qp | Cartera de mínimo riesgo (Markowitz) | Original de IAQSB | Markowitz (1952), modelo de media y varianza | Verificada |
+| qp | Cartera de mínimo riesgo (Markowitz) | Original de Nativo | Markowitz (1952), modelo de media y varianza | Verificada |
 | qp | Ejemplo del método de Wolfe (Hillier) | Libro o artículo | Hillier y Lieberman (2015a), cap. 13, secc. 13.7 (programación cuadrática), ejemplo resuelto con el «símplex modificado» de Wolfe | Por verificar: Confirmar la sección y la página en un ejemplar impreso de la 10.ª ed. (las secciones salen del índice de la 10.ª ed.; el contenido se vio en otra edición). |
-| nlp | Producción Cobb-Douglas | Original de IAQSB | Cobb y Douglas (1928), forma de la función de producción | Verificada |
+| nlp | Producción Cobb-Douglas | Original de Nativo | Cobb y Douglas (1928), forma de la función de producción | Verificada |
 | nlp | Función de Rosenbrock | Adaptado de una fuente | Rosenbrock (1960), función de prueba de Rosenbrock | Verificada |
 | nlp | Wyndor no lineal (Hillier) | Libro o artículo | Hillier y Lieberman (2015a), cap. 13, secc. 13.2, problema de Wyndor con función objetivo no lineal | Por verificar: Confirmar la sección y la página en un ejemplar impreso de la 10.ª ed. (las secciones salen del índice de la 10.ª ed.; el contenido se vio en otra edición). |
 | dp | La diligencia (Hillier) | Libro o artículo | Hillier y Lieberman (2015a), cap. 11, secc. 11.1, ejemplo 1: problema de la diligencia | Por verificar: Confirmar la sección y la página en un ejemplar impreso de la 10.ª ed. (las secciones salen del índice de la 10.ª ed.; el contenido se vio en otra edición). |
-| dp | Carga de un avión | Original de IAQSB | Carga de tres artículos con capacidad 4, escrita para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| dp | Plan de producción de cuatro meses | Original de IAQSB | Plan de producción de cuatro meses con costo de preparación y de almacenamiento, escrito para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| ap | Plan de seis meses (modelo simple) | Original de IAQSB | Plan de seis meses escrito para IAQSB. | Verificada |
+| dp | Carga de un avión | Original de Nativo | Carga de tres artículos con capacidad 4, escrita para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| dp | Plan de producción de cuatro meses | Original de Nativo | Plan de producción de cuatro meses con costo de preparación y de almacenamiento, escrito para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| ap | Plan de seis meses (modelo simple) | Original de Nativo | Plan de seis meses escrito para Nativo. | Verificada |
 | ap | Farnsworth Tire Company (Heizer y Render) | Libro o artículo | Heizer y Render (2014), cap. 13, ejemplo 5: método de transporte de programación lineal (Farnsworth Tire Company) | Por verificar: Confirmar la edición en español de la copia consultada y el número de tabla. |
-| ap | Plan de seis meses (programación lineal) | Original de IAQSB | Plan de seis meses escrito para IAQSB. | Verificada |
+| ap | Plan de seis meses (programación lineal) | Original de Nativo | Plan de seis meses escrito para Nativo. | Verificada |
 | pmp | Programa maestro básico (Arango) | Diapositivas de clase | Arango Marín (2020), diapositivas 8 a 12 (ejemplo programa maestro básico) y su hoja de Excel | Verificada |
 | pmp | Programa maestro ATO (Arango) | Diapositivas de clase | Arango Marín (2020), diapositivas 13 a 18 (programa maestro para ATO) y la hoja «Ejemplo p mae ato resuelto» | Verificada |
 | pmp | Producto A, ensamble bajo pedido (Arango) | Diapositivas de clase | Arango Marín (2020), diapositivas 19 y 20 (ejemplo del producto A con solicitudes de 20, 40 y 120 unidades) | Por verificar: La solución se comparó con la hoja «ejemplo 2 pmp ato» hecha por un estudiante (DPP 27, 7, 40, 65, 122, 143 y 150); falta la solución del profesor para las tres solicitudes. |
-| pmp | Ensamble con capacidad y costos | Original de IAQSB | Ensamble bajo pedido con stock de seguridad, costos y capacidad del recurso clave, escrito para IAQSB para mostrar el plan aproximado de capacidad y el PMP óptimo. | Verificada |
+| pmp | Ensamble con capacidad y costos | Original de Nativo | Ensamble bajo pedido con stock de seguridad, costos y capacidad del recurso clave, escrito para Nativo para mostrar el plan aproximado de capacidad y el PMP óptimo. | Verificada |
 | da | Goferbroke (Hillier) | Libro o artículo | Hillier y Lieberman (2015a), cap. 16, secc. 16.1–16.2, ejemplo prototipo de Goferbroke Co. | Por verificar: Confirmar la sección y la página en un ejemplar impreso de la 10.ª ed. (las secciones salen del índice de la 10.ª ed.; el contenido se vio en otra edición). |
 | da | Sondeo sismico | Libro o artículo | Hillier y Lieberman (2015a), cap. 16, secc. 16.3, Goferbroke con sondeo sísmico (fig. 16.2) | Por verificar: Confirmar en la 10.ª ed. las verosimilitudes 0.6 y 0.2 y las probabilidades a posteriori. |
 | da | Campana politica (Hillier, variante 3) | Libro o artículo | Hillier y Lieberman (2015a), cap. 15, campaña política, variante 3 (secc. 15.2, 15.4 y 15.5) | Por verificar: Confirmar la sección y la página en un ejemplar impreso de la 10.ª ed. (las secciones salen del índice de la 10.ª ed.; el contenido se vio en otra edición). |
@@ -433,10 +465,10 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 | its | Altavoces con faltantes planeados (Hillier) | Adaptado de una fuente | Hillier y Lieberman (2015a), cap. 18, secc. 18.3, el mismo ejemplo con faltantes planeados | Por verificar: Confirmar en la 10.ª ed. el costo por faltante p = 1.10. |
 | its | Carritos de juguete (Render) | Libro o artículo | Render et al. (2018), cap. 6, secc. 6.6, Brass Department Store (descuentos por cantidad) | Por verificar: Confirmar en el libro la tabla de descuentos y el costo total. |
 | its | Freddie el vendedor de periodicos (Hillier) | Libro o artículo | Hillier y Lieberman (2015a), Freddie el vendedor de periódicos | Por verificar: No se ubicó la sección en la 10.ª ed. (posiblemente la 18.7, modelo de un período para productos perecederos) ni se confirmaron los datos. |
-| its | Plan de produccion de 8 semanas | Original de IAQSB | Plan de producción de 8 semanas escrito para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| its | Revision continua (s, Q) | Original de IAQSB | Revisión continua con demanda normal, escrita para IAQSB. | Verificada |
-| its | Revision periodica (R, S) | Original de IAQSB | Revisión periódica con demanda normal, escrita para IAQSB. | Verificada |
-| its | Revision periodica (R, s, S) | Original de IAQSB | Revisión periódica (R, s, S), escrita para IAQSB. | Verificada |
+| its | Plan de produccion de 8 semanas | Original de Nativo | Plan de producción de 8 semanas escrito para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| its | Revision continua (s, Q) | Original de Nativo | Revisión continua con demanda normal, escrita para Nativo. | Verificada |
+| its | Revision periodica (R, S) | Original de Nativo | Revisión periódica con demanda normal, escrita para Nativo. | Verificada |
+| its | Revision periodica (R, s, S) | Original de Nativo | Revisión periódica (R, s, S), escrita para Nativo. | Verificada |
 | its | Ferretería Nacional: EOQ (clase) | Diapositivas de clase | Sarache (2026b), diapositiva 27 (ejercicio 1, EOQ simple) | Verificada |
 | its | Ferretería Nacional: POQ (clase) | Diapositivas de clase | Sarache (2026b), diapositiva 31 (ejercicio 1, POQ) | Verificada |
 | its | Always Fresh Grocery: té (Schroeder) | Libro o artículo | Sarache (2026b), diapositiva 28 (ejercicio 2, EOQ simple); Schroeder y Goldstein (2018), cap. 14, problema 1 (Always Fresh Grocery Store) | Por verificar: Confirmar que es el problema 1 del capítulo 14 de Schroeder y Goldstein (2018); la diapositiva solo cita el libro. |
@@ -458,49 +490,56 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 | alm | Dimensionado del almacén: compañía química (clase) | Adaptado de una fuente | Sarache (2026a), diapositivas 60–71 (dimensionado del almacén: compañía química); Ballou (2004a), cap. 12 «Decisiones sobre almacenamiento y manejo» | Por verificar: Confirmar que el ejemplo está en el capítulo 12 de Ballou (2004); la diapositiva pide leer los capítulos 11 y 12. |
 | alm | Taller 3, puntos 2 y 3: dimensionado del almacén (Grupo 8) | Diapositivas de clase | Sarache (2026g), puntos 2 y 3 | Por verificar: Datos tomados del documento de ejercicios resueltos del Grupo 8. |
 | kpi | Taller 1: indicadores logísticos, distribuidor mayorista | Diapositivas de clase | Sarache (2026f), 30 pedidos y costos del período | Por verificar: Datos tomados del documento de ejercicios resueltos (no se tuvo el enunciado del taller). |
-| fc | Ventas mensuales | Original de IAQSB | Doce meses de ventas escritos para IAQSB. | Verificada |
-| fc | Demanda trimestral estacional | Original de IAQSB | Demanda trimestral con estacionalidad, escrita para IAQSB. | Verificada |
+| fc | Ventas mensuales | Original de Nativo | Doce meses de ventas escritos para Nativo. | Verificada |
+| fc | Demanda trimestral estacional | Original de Nativo | Demanda trimestral con estacionalidad, escrita para Nativo. | Verificada |
 | fc | Constructora Triple A (Render) | Libro o artículo | Render et al. (2018), cap. 4, secc. 4.2–4.5, Triple A Construction (tablas 4.1 a 4.4 en la 10.ª ed.) | Verificada |
 | st | Utilidades trimestrales (Arango, eje_autocorr) | Diapositivas de clase | Arango Marín (2021a), hoja «eje_autocorr» y el script de R de la clase (ggseasonplot, ggAcf) | Verificada |
 | st | Generación eléctrica neta de EE. UU. (fpp2::usnetelec) | Diapositivas de clase | Arango Marín (2024), diapositivas 3 a 5 (auto.arima(usnetelec)); Hyndman y Athanasopoulos (2018), datos usnetelec del paquete fpp2 | Verificada |
 | st | Ventas de corticosteroides (fpp2::h02) | Diapositivas de clase | Arango Marín (2024), diapositivas 13 y 14 (auto.arima(h02, lambda = 0)); Hyndman y Athanasopoulos (2018), datos h02 del paquete fpp2 | Verificada |
 | st | Producción trimestral de cemento (fpp2::qcement) | Diapositivas de clase | Arango Marín (2024), diapositivas 15 y 16 (ETS frente a ARIMA en la producción de cemento, entrenamiento 1988 a 2007 y prueba de 25 trimestres); Hyndman y Athanasopoulos (2018), datos qcement del paquete fpp2 | Verificada |
 | st | Producción de gas en Australia desde 1980 (fpp2::gas) | Diapositivas de clase | Arango Marín (2024), diapositiva 5 de «Modelos TBATS» (tbats(gas)); aquí desde 1980 para que sea rápido; Hyndman y Athanasopoulos (2018), datos gas del paquete fpp2 | Verificada |
-| st | Ejercicio de clase: suavización, ingenuo y TBATS | Diapositivas de clase | Arango Marín (2022), cuestionario del curso con el mismo procedimiento de las diapositivas: ts() desde mayo de 2021, window() hasta diciembre de 2023, ses(), naive(), tbats() y accuracy() | Verificada |
+| st | Ejercicio de clase: suavización, ingenuo y TBATS | Diapositivas de clase | Arango Marín (2022c), cuestionario del curso con el mismo procedimiento de las diapositivas: ts() desde mayo de 2021, window() hasta diciembre de 2023, ses(), naive(), tbats() y accuracy() | Verificada |
 | qa | Sala de emergencias (Hillier) | Adaptado de una fuente | Hillier y Lieberman (2015a), cap. 17, secc. 17.1 y 17.6, sala de emergencias del County Hospital | Por verificar: Confirmar la sección y la página en un ejemplar impreso de la 10.ª ed. (las secciones salen del índice de la 10.ª ed.; el contenido se vio en otra edición). |
 | qa | Reciclaje Garcia-Golding, servicio constante (Render) | Libro o artículo | Render et al. (2018), cap. 12, secc. 12.5, Garcia-Golding Recycling, Inc. (tiempo de servicio constante, M/D/1) | Por verificar: Confirmar en el libro λ = 8 y μ = 12 por hora. |
-| qa | Reparacion de 5 maquinas (poblacion finita) | Original de IAQSB | Reparación de 5 máquinas (población finita), escrita para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| qa | Barberia con 3 sillas de espera | Original de IAQSB | Barbería M/M/1 con 3 sillas de espera (capacidad 4), escrita para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| qa | Llegadas en lotes (M^X/M/2, lotes de 1 a 3) | Original de IAQSB | Llegadas en lotes de 1 a 3 con dos servidores, escrita para IAQSB. | Verificada |
-| qa | Ventanilla con servicio presionado y clientes desalentados | Original de IAQSB | Ventanilla con servicio presionado y clientes que se desalientan, escrita para IAQSB. | Verificada |
-| qss | Banco con dos cajeros y una fila (M/M/2) | Original de IAQSB | Banco con dos cajeros y una fila (M/M/2), escrito para IAQSB; el resultado depende de la semilla de la simulación. | Verificada |
-| qss | Taller en serie con reproceso y bloqueo | Original de IAQSB | Taller en serie con reproceso y bloqueo, escrito para IAQSB. | Verificada |
-| qss | M/M/1 para comprobar (W = 20) | Original de IAQSB | M/M/1 cuyo tiempo medio teórico en el sistema es W = 20, para comparar la simulación con la fórmula; escrito para IAQSB. | Verificada |
-| qss | Ensamble de dos líneas con prioridad | Original de IAQSB | Ensamble de dos líneas con prioridad, escrito para IAQSB. | Verificada |
-| job | Taller con cuatro trabajos | Original de IAQSB | Taller de cuatro trabajos y tres máquinas, escrito para IAQSB. | Verificada |
+| qa | Reparacion de 5 maquinas (poblacion finita) | Original de Nativo | Reparación de 5 máquinas (población finita), escrita para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| qa | Barberia con 3 sillas de espera | Original de Nativo | Barbería M/M/1 con 3 sillas de espera (capacidad 4), escrita para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| qa | Llegadas en lotes (M^X/M/2, lotes de 1 a 3) | Original de Nativo | Llegadas en lotes de 1 a 3 con dos servidores, escrita para Nativo. | Verificada |
+| qa | Ventanilla con servicio presionado y clientes desalentados | Original de Nativo | Ventanilla con servicio presionado y clientes que se desalientan, escrita para Nativo. | Verificada |
+| qss | Banco con dos cajeros y una fila (M/M/2) | Original de Nativo | Banco con dos cajeros y una fila (M/M/2), escrito para Nativo; el resultado depende de la semilla de la simulación. | Verificada |
+| qss | Taller en serie con reproceso y bloqueo | Original de Nativo | Taller en serie con reproceso y bloqueo, escrito para Nativo. | Verificada |
+| qss | M/M/1 para comprobar (W = 20) | Original de Nativo | M/M/1 cuyo tiempo medio teórico en el sistema es W = 20, para comparar la simulación con la fórmula; escrito para Nativo. | Verificada |
+| qss | Ensamble de dos líneas con prioridad | Original de Nativo | Ensamble de dos líneas con prioridad, escrito para Nativo. | Verificada |
+| job | Una máquina: ocho trabajos con fecha de entrega | Diapositivas de clase | Arango Marín (2022d), diapositiva 10 (ocho trabajos, tardanza total) y la hoja «solución ejemplo máquina sola» | Verificada |
+| job | Montajes según la secuencia: cinco pedidos | Diapositivas de clase | Arango Marín (2021g), diapositiva 6 (cinco pedidos) y la hoja «solución tmds» | Verificada |
+| job | Máquinas paralelas: seis trabajos en tres máquinas | Original de Nativo | Seis trabajos en tres máquinas no relacionadas (J1 no puede ir a M3), escrito para Nativo. | Verificada |
+| job | Taller con cuatro trabajos | Original de Nativo | Taller de cuatro trabajos y tres máquinas, escrito para Nativo. | Verificada |
+| job | Taller flexible: dos tornos y una fresa | Original de Nativo | Taller con dos tornos iguales, una fresa e inspección, escrito para Nativo. | Verificada |
 | job | Dos maquinas: regla de Johnson (Render) | Libro o artículo | Heizer y Render (2014), cap. 15, regla de Johnson: cinco trabajos en dos centros de trabajo | Por verificar: Los tiempos y la secuencia B-E-D-C-A se hallaron en fuentes secundarias que no citan el libro; confirmar en Heizer y Render el ejemplo y el total de 35 horas. |
-| job | Flujo de seis trabajos en cinco maquinas | Original de IAQSB | Flujo de seis trabajos en cinco máquinas, escrito para IAQSB. | Verificada |
+| job | Flujo de seis trabajos en cinco maquinas | Original de Nativo | Flujo de seis trabajos en cinco máquinas, escrito para Nativo. | Verificada |
+| job | Flujo de cinco trabajos en cuatro máquinas (CDS) | Diapositivas de clase | Arango Marín (2021d), diapositiva 11 (cinco trabajos en cuatro máquinas) y la hoja «solución flow shop» | Verificada |
+| toc | Productos P y Q con cuatro recursos | Adaptado de una fuente | Goldratt (1990), ejemplo de los productos P y Q | Por verificar: Los datos siguen la versión más difundida del ejemplo P y Q (cuatro recursos de 2400 minutos, gasto de operación 6000); confirmar el capítulo y los tiempos de C y D en el libro. |
+| toc | Contenedores kanban de un proceso | Diapositivas de clase | Arango Marín (2022b), diapositivas 13 y 14 (cálculo del número de contenedores kanban) | Verificada |
 | mrp | Producto A (Heizer y Render) | Libro o artículo | Heizer y Render (2014), cap. 14, planeación de requerimientos de materiales, estructura del producto A | Por verificar: Confirmar si el ejemplo es de Heizer y Render (cap. 14) o de Render, Stair, Hanna y Hale (secc. 6.10), y sus datos. |
-| mrp | Bicicletas con lotes y capacidad | Original de IAQSB | Bicicletas con reglas de lote y capacidad, escrito para IAQSB. | Verificada |
+| mrp | Bicicletas con lotes y capacidad | Original de Nativo | Bicicletas con reglas de lote y capacidad, escrito para Nativo. | Verificada |
 | mrp | Programación MRP de 7 artículos (Arango) | Diapositivas de clase | Arango Marín (2021c), hojas «ejemplo programacion mrp» y «solución ejemplo programacion mrp» | Verificada |
 | mrp2 | Estantes (Arango, MRP II) | Diapositivas de clase | Arango Marín (2021b), diapositivas 4 a 14 (ejemplo de los estantes) y la hoja «Ejemplo MRP II» | Por verificar: Los datos son los de la hoja del curso; falta la solución del profesor para comparar las necesidades a programar y los tiempos residuales (en particular, cómo «se reparten» los negativos). |
-| fll | Almacen nuevo para cuatro clientes | Original de IAQSB | Un almacén para cuatro clientes con distancia rectilínea, escrito para IAQSB. Resultado comprobado con un cálculo independiente en Python. | Verificada |
-| fll | Dos plantas nuevas | Original de IAQSB | Dos plantas nuevas, escrito para IAQSB. | Verificada |
-| fll | Distribucion de una planta 4 x 4 | Original de IAQSB | Distribución de 16 departamentos en una cuadrícula de 4 × 4, escrita para IAQSB. | Verificada |
+| fll | Almacen nuevo para cuatro clientes | Original de Nativo | Un almacén para cuatro clientes con distancia rectilínea, escrito para Nativo. Resultado comprobado con un cálculo independiente en Python. | Verificada |
+| fll | Dos plantas nuevas | Original de Nativo | Dos plantas nuevas, escrito para Nativo. | Verificada |
+| fll | Distribucion de una planta 4 x 4 | Original de Nativo | Distribución de 16 departamentos en una cuadrícula de 4 × 4, escrita para Nativo. | Verificada |
 | fll | Ensamble de alas (Heizer y Render) | Libro o artículo | Heizer y Render (2014), cap. 9, balanceo de líneas de ensamble: componente del ala | Por verificar: Confirmar el número de ejemplo en la 9.ª ed.: los datos (66 minutos, ciclo de 12) coinciden con la 7.ª ed. en español (p. 367); otra edición usa 65 minutos y ciclo de 11. |
-| asa | Muestreo simple n = 50, c = 1 | Original de IAQSB | Plan simple n = 50, c = 1, escrito para IAQSB. | Verificada |
+| asa | Muestreo simple n = 50, c = 1 | Original de Nativo | Plan simple n = 50, c = 1, escrito para Nativo. | Verificada |
 | asa | Muestreo doble n1 = 50, c1 = 1, n2 = 100, c2 = 3 (Montgomery) | Libro o artículo | Montgomery (2020), cap. 15, secc. 15.3.1, planes de muestreo doble (6.ª ed.) | Por verificar: Confirmar que el libro usa el plan n1 = 50, c1 = 1, n2 = 100, c2 = 3. |
 | asa | Secuencial de Wald: p1 = 1 %, p2 = 6 %, α = 5 %, β = 10 % (Montgomery) | Libro o artículo | Montgomery (2020), cap. 15, secc. 15.3.3, planes de muestreo secuencial (6.ª ed.) | Por verificar: Confirmar que el libro usa p1 = 0.01, α = 0.05, p2 = 0.06, β = 0.10 (un ejercicio publicado usa p2 = 0.10). |
-| asa | Producción continua CSP-1: f = 2 %, i = 38 | Original de IAQSB | Plan CSP-1 con f = 2 % e i = 38, escrito para IAQSB. | Verificada |
-| asa | Resistencia mínima: media de la muestra | Original de IAQSB | Muestreo por variables de la resistencia mínima, escrito para IAQSB. | Verificada |
-| asa | Fracción defectuosa por el método k (límite superior) | Original de IAQSB | Muestreo por variables por el método k, escrito para IAQSB. | Verificada |
+| asa | Producción continua CSP-1: f = 2 %, i = 38 | Original de Nativo | Plan CSP-1 con f = 2 % e i = 38, escrito para Nativo. | Verificada |
+| asa | Resistencia mínima: media de la muestra | Original de Nativo | Muestreo por variables de la resistencia mínima, escrito para Nativo. | Verificada |
+| asa | Fracción defectuosa por el método k (límite superior) | Original de Nativo | Muestreo por variables por el método k, escrito para Nativo. | Verificada |
 | qcc | Diámetro de anillos de pistón (Montgomery) | Ejemplo de WinQSB | Chang y Desai (2003), archivo de ejemplo VARIABLE.QC («Piston-ring Production»); Montgomery (2020), cap. 6, anillos de pistón (tabla 6.3) | Por verificar: Confirmar la numeración en la 8.ª ed. |
 | qcc | Latas de jugo defectuosas, n = 50 (Montgomery) | Ejemplo de WinQSB | Chang y Desai (2003), archivo de ejemplo P_CHART.QC; Montgomery (2020), cap. 7, latas de jugo de naranja concentrado, gráfico p con n = 50 | Por verificar: Confirmar el número de ejemplo y de tabla en la 8.ª ed. |
 | qcc | Defectos en tarjetas de circuito impreso (Montgomery) | Ejemplo de WinQSB | Chang y Desai (2003), archivo de ejemplo C_CHART.QC; Montgomery (2020), cap. 7, disconformidades en tarjetas de circuito impreso, gráfico c | Por verificar: Confirmar el número de ejemplo y de tabla en la 8.ª ed. |
 | qcc | Defectos de conectores por tipo | Ejemplo de WinQSB | Chang y Desai (2003), archivo de ejemplo PARETO.QC («QCC Pareto Sample Problem») | Verificada |
 | vrp | Barrido: almacén de alimentos frescos (clase) | Diapositivas de clase | Sarache (2026d), diapositiva 5 (método del barrido: almacén de alimentos frescos, 15 tiendas, capacidad 3000) | Verificada |
-| vrp | Reparto en la ciudad | Original de IAQSB | Clientes y demandas inventados para mostrar el ruteo por coordenadas. | Verificada |
-| vrp | Reparto en Bogotá (latitud y longitud) | Original de IAQSB | Datos originales de IAQSB: un centro de distribución en Puente Aranda y ocho tiendas en localidades de Bogotá, con latitud y longitud aproximadas de cada sector (no son direcciones de negocios reales); demandas en cajas, capacidad y costos inventados para mostrar el ruteo con coordenadas geográficas y distancias en km. | Verificada |
+| vrp | Reparto en la ciudad | Original de Nativo | Clientes y demandas inventados para mostrar el ruteo por coordenadas. | Verificada |
+| vrp | Reparto en Bogotá (latitud y longitud) | Original de Nativo | Datos originales de Nativo: un centro de distribución en Puente Aranda y ocho tiendas en localidades de Bogotá, con latitud y longitud aproximadas de cada sector (no son direcciones de negocios reales); demandas en cajas, capacidad y costos inventados para mostrar el ruteo con coordenadas geográficas y distancias en km. | Verificada |
 | modo | Trade-off transporte-inventarios: tren, camión o avión (clase) | Adaptado de una fuente | Sarache (2026c), diapositivas 38–40 (trade-off transporte-inventarios); Ballou (2004a), cap. 7 «Decisiones sobre el transporte», ejemplo de Carry-All Luggage Company | Por verificar: Confirmar en el texto que el ejemplo de Carry-All está en el capítulo 7 de Ballou (2004); el índice ubica allí la selección del servicio de transporte. |
 
 ## Métodos que cita cada módulo
@@ -627,4 +666,21 @@ Todo método, fórmula, paso y ejemplo de IAQSB dice de dónde sale. Este docume
 | qcc | seccion = capacidad | Kane, 1986 | Índices de capacidad Cp y Cpk |
 | qcc | seccion = pareto | Juran, 1951 | Análisis de Pareto |
 | qcc | siempre | Montgomery, 2020 | Gráficos de control y capacidad del proceso (caps. 6 a 9) |
+| job | problem_type = single_machine, parallel_machines | Panwalkar y Iskander, 1977 | Reglas de prioridad |
+| job | problem_type = single_machine, parallel_machines | Pinedo, 2016 | Una máquina y máquinas paralelas |
+| job | problem_type = single_machine | Arango Marín, 2022d | Reglas de secuenciación en máquina sola, como en clase |
+| job | rule = atc | Vepsalainen y Morton, 1987 | Regla ATC (costo aparente de tardanza) |
+| job | problem_type = job_shop; shop_method = shifting_bottleneck | Adams et al., 1988 | Cuello de botella móvil |
+| job | problem_type = job_shop; shop_method = shifting_bottleneck | Carlier, 1982 | Subproblema de una máquina con cabezas y colas |
+| job | problem_type = job_shop; shop_method = optimal | Manne, 1960 | Modelo disyuntivo de programación entera |
+| job | problem_type = parallel_machines; machine_method = optimal | Manne, 1960 | Modelo disyuntivo de programación entera |
+| job | problem_type = single_machine; machine_method = optimal | Ignall y Schrage, 1965 | Ramificación y acotamiento |
+| job | problem_type = single_machine; machine_method = optimal | Held y Karp, 1962 | Montajes que dependen de la secuencia (agente viajero) |
+| job | problem_type = flow_shop; flow_method = enumeration | Ignall y Schrage, 1965 | Ramificación y acotamiento sobre las permutaciones |
+| job | problem_type = flow_shop; flow_method = johnson, cds | Arango Marín, 2021d | Regla de Johnson para 2, 3 y m etapas, como en clase |
+| toc | problem_type = mezcla | Goldratt y Cox, 1984 | Throughput, cuello de botella y los cinco pasos |
+| toc | problem_type = mezcla | Goldratt, 1990 | Contabilidad del throughput y mezcla de productos |
+| toc | problem_type = mezcla | Arango Marín, 2022e | Medidas de la teoría de restricciones, como en clase |
+| toc | problem_type = kanban | Monden, 2012 | Número de contenedores kanban |
+| toc | problem_type = kanban | Arango Marín, 2022b | Fórmula de los kanbans, como en clase |
 

@@ -1,0 +1,8 @@
+{
+  "name": "Flujo de cinco trabajos en cuatro máquinas (CDS)",
+  "problem_type": "flow_shop",
+  "time_unit": "hora",
+  "jobs": [{"name": "j1"}, {"name": "j2"}, {"name": "j3"}, {"name": "j4"}, {"name": "j5"}],
+  "machines": [{"name": "M1"}, {"name": "M2"}, {"name": "M3"}, {"name": "M4"}],
+  "times": [[5, 4, 7, 8], [3, 8, 8, 4], [6, 2, 7, 2], [4, 9, 6, 9], [9, 13, 5, 1]]
+}

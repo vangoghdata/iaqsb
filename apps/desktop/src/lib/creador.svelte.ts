@@ -168,11 +168,11 @@ class Creador {
     if (r) await this.abrir(r.id);
   }
 
-  /** Abre un .ncourse como borrador para modificarlo. */
+  /** Abre un .ncourse (o el .zip que entregó una IA) como borrador para modificarlo. */
   importar() {
     const inp = document.createElement('input');
     inp.type = 'file';
-    inp.accept = '.ncourse';
+    inp.accept = '.ncourse,.zip';
     inp.onchange = async () => {
       const f = inp.files?.[0];
       if (!f) return;
@@ -321,6 +321,37 @@ class Creador {
     await this.trasInstalar();
     const malos = r.resultados.filter((x) => !x.ok).length;
     ui.avisar(malos ? t('{0} de {1} ejemplos fallaron', malos, r.resultados.length) : t('Todos los ejemplos funcionan ({0})', r.resultados.length), malos ? 'error' : 'ok');
+  }
+
+  /** Guarda el archivo de contexto para crear cursos con Claude o ChatGPT en la web. */
+  async contextoIA() {
+    const nombre = 'nativo-contexto-cursos.md';
+    await this.conAviso(t('Preparando el contexto…'), async () => {
+      if (inTauri) {
+        const { save } = await import('@tauri-apps/plugin-dialog');
+        const path = await save({ defaultPath: nombre, filters: [{ name: 'Markdown', extensions: ['md'] }] });
+        if (!path) return;
+        const { invoke } = await import('@tauri-apps/api/core');
+        await invoke('save_export', { path, op: 'course_context', args: {} });
+        ui.avisar(t('Contexto guardado: {0}. Súbelo a un proyecto de Claude o de ChatGPT.', path), 'ok');
+      } else {
+        const r = await call<{ content: string }>('course_context', {});
+        download(new Blob([r.content], { type: 'text/markdown' }), nombre);
+      }
+    });
+  }
+
+  /** Texto con los errores, avisos y pruebas fallidas, para pegarlo en la conversación con la IA. */
+  async copiarParaIA() {
+    const b = this.actual;
+    if (!b) return;
+    const l: string[] = [t('Nativo revisó el curso «{0}» y encontró esto. Corrige solo lo necesario y entrégame de nuevo el paquete completo (.zip con curso.json en la raíz).', b.curso?.titulo || b.id), ''];
+    if (b.validacion.errores.length) l.push(t('Errores:'), ...b.validacion.errores.map((e) => '- ' + e), '');
+    if (b.validacion.avisos.length) l.push(t('Avisos:'), ...b.validacion.avisos.map((e) => '- ' + e), '');
+    const malas = (this.pruebas ?? []).filter((p) => !p.ok);
+    if (malas.length) l.push(t('Ejemplos que fallaron:'), ...malas.map((p) => `- ${p.tema}${p.ejemplo ? ' · ' + p.ejemplo : ''}: ${p.error}`), '');
+    await navigator.clipboard.writeText(l.join('\n').trim());
+    ui.avisar(t('Copiado. Pégalo en la conversación con la IA.'), 'ok');
   }
 
   /** Guarda el curso como .ncourse para compartirlo. */

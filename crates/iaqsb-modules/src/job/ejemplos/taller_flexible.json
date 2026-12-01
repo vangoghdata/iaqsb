@@ -1,0 +1,17 @@
+{
+  "name": "Taller flexible: dos tornos y una fresa",
+  "problem_type": "job_shop",
+  "time_unit": "hora",
+  "jobs": [
+    {"name": "P1", "operations": "5/Torno, 3/Fresa, 2/Inspección", "due": 12},
+    {"name": "P2", "operations": "4/Torno, 2/Inspección", "due": 8},
+    {"name": "P3", "operations": "3/Fresa, 6/Torno, 1/Inspección", "due": 14},
+    {"name": "P4", "operations": "2/Fresa, 4/Torno", "due": 10},
+    {"name": "P5", "operations": "6/Torno, 2/Fresa, 2/Inspección", "due": 16}
+  ],
+  "machines": [
+    {"name": "Torno", "count": 2},
+    {"name": "Fresa"},
+    {"name": "Inspección"}
+  ]
+}

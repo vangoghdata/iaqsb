@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 pub use iaqsb_core as core;
 mod cadena;
 mod compare;
+mod contexto;
 pub mod cursos;
 mod excel;
 mod informe;
@@ -103,7 +104,8 @@ pub const MODULES: &[ModuleInfo] = &[
     ModuleInfo { id: "pmp", winqsb: "Nuevo", name: "Programa maestro de producción", solves: "Programa maestro básico y de ensamble bajo pedido (ATO): barreras de tiempo, disponible para promesa, respuesta a solicitudes de pedidos, capacidad aproximada (RCCP) y PMP óptimo por programación entera" },
     ModuleInfo { id: "mrp", winqsb: "MRP", name: "Planificación de requerimientos de materiales", solves: "Explosión de la lista de materiales y lotificación" },
     ModuleInfo { id: "mrp2", winqsb: "Nuevo", name: "MRP II por matrices (Gozinto)", solves: "Explosión de materiales con la matriz Gozinto: requerimientos brutos y netos, demanda neta, necesidades a programar, tiempos de máquina frente a la capacidad de cada departamento y ajuste por calidad" },
-    ModuleInfo { id: "job", winqsb: "JOB", name: "Programación de trabajos", solves: "Secuenciación en taller y en flujo con reglas de prioridad y Johnson" },
+    ModuleInfo { id: "job", winqsb: "JOB", name: "Programación de trabajos", solves: "Secuenciación en una máquina (con montajes que dependen de la secuencia), máquinas paralelas, flujo y taller, también flexibles (como LEKIN): 17 reglas de prioridad, Johnson, CDS, NEH, cuello de botella móvil y óptimos exactos (ramificación y acotamiento, Held-Karp y programación entera); lee archivos de WinQSB y de LEKIN" },
+    ModuleInfo { id: "toc", winqsb: "Nuevo", name: "Teoría de restricciones y kanban", solves: "Throughput (precio menos materia prima), cuello de botella, mezcla de productos de TOC frente a la tradicional y la óptima, utilidad neta, ROI y los cinco pasos de Goldratt; número de contenedores kanban" },
     ModuleInfo { id: "fll", winqsb: "FLL", name: "Localización y distribución de instalaciones", solves: "Localización, distribución en planta y balanceo de líneas" },
     ModuleInfo { id: "qcc", winqsb: "QCC", name: "Gráficos de control de calidad", solves: "36 gráficos de control por variables y atributos (Shewhart, CUSUM, EWMA, medias móviles, tendencia, modificados, de aceptación y estandarizados), reglas de fuera de control, curva OC, capacidad, histograma con ji cuadrada, gráfico de probabilidad y Pareto" },
     ModuleInfo { id: "asa", winqsb: "ASA", name: "Muestreo de aceptación", solves: "Planes por atributos (simple, doble, múltiple, secuencial, ChSP-1, CSP-1, SkSP-2) y por variables (media, métodos k y M, secuencial), curvas OC, AOQ, ATI, ASN y costos, y búsqueda del plan" },
@@ -930,7 +932,7 @@ pub fn call(op: &str, args: Value) -> Result<Value> {
         Ok(mut v) => {
             // los archivos y el BibTeX se devuelven tal cual
             match op {
-                "import_text" | "export_text" | "bibtex" | "render" | "digest" | "export_report" | "export_xlsx" | "echo_text" | "xlsx_text" | "office_text" | "course_format" | "draft_read" | "draft_pack" | "course_pack" => {}
+                "import_text" | "export_text" | "bibtex" | "render" | "digest" | "export_report" | "export_xlsx" | "echo_text" | "xlsx_text" | "office_text" | "course_format" | "course_context" | "draft_read" | "draft_pack" | "course_pack" => {}
                 // en la lista de ejemplos, «name» es la clave del ejemplo: no se traduce
                 "examples" => {
                     for e in v.as_array_mut().into_iter().flatten() {
@@ -1018,6 +1020,7 @@ fn call_es(op: &str, args: Value, lang: Lang) -> Result<Value> {
             cursos::FORMATO,
             cursos::ESQUEMA_GUIA
         )})),
+        "course_context" => Ok(contexto::contexto()),
         "topic_library" => Ok(cursos::borradores::biblioteca()),
         "draft_import_topic" => cursos::borradores::importar_tema(&need_s("id")?, &need_s("from")?, s("topic_id").as_deref().filter(|x| !x.is_empty()), s("title").as_deref().filter(|x| !x.is_empty())),
         "office_text" => {

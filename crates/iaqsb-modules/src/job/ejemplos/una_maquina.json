@@ -1,0 +1,16 @@
+{
+  "name": "Una máquina: ocho trabajos con fecha de entrega",
+  "problem_type": "single_machine",
+  "time_unit": "día",
+  "jobs": [
+    {"name": "1", "process": 6, "due": 8},
+    {"name": "2", "process": 18, "due": 42},
+    {"name": "3", "process": 12, "due": 44},
+    {"name": "4", "process": 10, "due": 24},
+    {"name": "5", "process": 10, "due": 26},
+    {"name": "6", "process": 11, "due": 26},
+    {"name": "7", "process": 5, "due": 70},
+    {"name": "8", "process": 7, "due": 75}
+  ],
+  "machines": [{"name": "Máquina"}]
+}

@@ -168,7 +168,7 @@
     </tbody>
   </table>
 </div>
-{#if w.cell.optional}<p class="hint">{t('Una celda vacía significa que no hay conexión.')}</p>{/if}
+{#if w.cell.optional}<p class="hint">{w.cell.help || t('Una celda vacía significa que no hay conexión.')}</p>{/if}
 
 <style>
   .wt {

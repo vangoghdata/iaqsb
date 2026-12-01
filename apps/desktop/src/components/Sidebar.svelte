@@ -14,7 +14,7 @@
     { titulo: 'Optimización', ids: ['lp', 'gp', 'qp', 'nlp', 'dp'] },
     { titulo: 'Transporte y distribución', ids: ['net', 'vrp', 'modo'] },
     { titulo: 'Inventarios y almacenes', ids: ['its', 'inv', 'alm', 'fin', 'kpi'] },
-    { titulo: 'Proyectos y producción', ids: ['pert', 'ap', 'pmp', 'mrp', 'mrp2', 'job', 'fll'] },
+    { titulo: 'Proyectos y producción', ids: ['pert', 'ap', 'pmp', 'mrp', 'mrp2', 'job', 'toc', 'fll'] },
     { titulo: 'Decisión y pronóstico', ids: ['da', 'mkp', 'fc', 'st'] },
     { titulo: 'Colas', ids: ['qa', 'qss'] },
     { titulo: 'Calidad', ids: ['qcc', 'asa'] }

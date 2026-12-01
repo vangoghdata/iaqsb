@@ -1,0 +1,20 @@
+{
+  "name": "Montajes según la secuencia: cinco pedidos",
+  "problem_type": "single_machine",
+  "time_unit": "minuto",
+  "jobs": [
+    {"name": "A", "process": 0},
+    {"name": "B", "process": 0},
+    {"name": "C", "process": 0},
+    {"name": "D", "process": 0},
+    {"name": "E", "process": 0}
+  ],
+  "machines": [{"name": "Línea"}],
+  "setups": [
+    [null, 21, 30, 40, 25],
+    [16, null, 43, 34, 12],
+    [23, 18, null, 20, 15],
+    [26, 31, 10, null, 30],
+    [34, 23, 25, 31, null]
+  ]
+}

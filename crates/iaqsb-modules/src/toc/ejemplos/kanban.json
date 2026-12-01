@@ -1,0 +1,6 @@
+{
+  "name": "Contenedores kanban de un proceso",
+  "problem_type": "kanban",
+  "time_unit": "hora",
+  "items": [{"name": "Pieza", "demand": 8, "lead_time": 4, "safety": 0.1, "container": 10}]
+}

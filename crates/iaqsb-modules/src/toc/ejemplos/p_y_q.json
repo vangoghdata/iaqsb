@@ -1,0 +1,17 @@
+{
+  "name": "Productos P y Q con cuatro recursos",
+  "problem_type": "mezcla",
+  "time_unit": "minuto",
+  "products": [
+    {"name": "P", "price": 90, "raw_material": 45, "demand": 100},
+    {"name": "Q", "price": 100, "raw_material": 40, "demand": 50}
+  ],
+  "resources": [
+    {"name": "A", "capacity": 2400},
+    {"name": "B", "capacity": 2400},
+    {"name": "C", "capacity": 2400},
+    {"name": "D", "capacity": 2400}
+  ],
+  "times": [[15, 15, 10, 15], [10, 30, 5, 5]],
+  "operating_expense": 6000
+}

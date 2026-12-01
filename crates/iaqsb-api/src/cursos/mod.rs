@@ -495,6 +495,19 @@ pub(crate) fn desempacar(bytes: &[u8]) -> Result<PathBuf> {
         }
         std::fs::write(&p, d).map_err(|e| ApiError::BadInput(e.to_string()))?;
     }
+    // un zip con la carpeta del curso adentro (como suelen entregarlo las IAs): se sube un nivel
+    if !dir.join("curso.json").is_file() {
+        let hijos: Vec<PathBuf> = std::fs::read_dir(&dir).map(|r| r.flatten().map(|e| e.path()).filter(|p| !p.file_name().map(|n| n.to_string_lossy().starts_with("__MACOSX")).unwrap_or(false)).collect()).unwrap_or_default();
+        if let [unico] = hijos.as_slice() {
+            if unico.is_dir() && unico.join("curso.json").is_file() {
+                let nuevo = dir.with_extension("raiz");
+                if std::fs::rename(unico, &nuevo).is_ok() {
+                    let _ = std::fs::remove_dir_all(&dir);
+                    return Ok(nuevo);
+                }
+            }
+        }
+    }
     Ok(dir)
 }
 

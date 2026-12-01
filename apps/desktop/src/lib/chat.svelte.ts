@@ -346,7 +346,7 @@ function propModulo() {
   return {
     type: 'string',
     description:
-      'Module id (lp, net, pert, gp, qp, nlp, dp, ap, da, mkp, its, fc, qa, qss, job, mrp, mrp2, pmp, st, fll, qcc, asa, vrp, modo, inv, fin, alm, kpi…) or a course topic c.<course>.<topic>. Use list_modules if unsure.'
+      'Module id (lp, net, pert, gp, qp, nlp, dp, ap, da, mkp, its, fc, qa, qss, job, toc, mrp, mrp2, pmp, st, fll, qcc, asa, vrp, modo, inv, fin, alm, kpi…) or a course topic c.<course>.<topic>. Use list_modules if unsure.'
   };
 }
 

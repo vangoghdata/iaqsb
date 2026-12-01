@@ -1349,6 +1349,80 @@
       "resultado": "Suavización exponencial simple: RMSE 938.8517 en el entrenamiento y 881.5052 en la prueba; ingenuo 889.3556 en la prueba",
       "estado": "verificada",
       "nota": "Comprobado contra R 4.6.1 con forecast 9.0.2: ses 938.8517 y 881.5052, naive 1269.1197 y 889.3556, tbats 954.0058 y 890.3481 (BATS(1, {0,0}, -, -)). El motor nativo da ses y naive exactamente; TBATS igual a R solo con R (el del equipo o el que trae la app de escritorio)."
+    },
+    "job/una_maquina_tardanza": {
+      "origen": "clase",
+      "refs": [
+        {
+          "id": "arango2022maquina",
+          "donde": "diapositiva 10 (ocho trabajos, tardanza total) y la hoja «solución ejemplo máquina sola»"
+        }
+      ],
+      "resultado": "SPT: Cmax = 79, ΣT = 96",
+      "estado": "verificada",
+      "nota": "La hoja de la clase da ΣT = 96 con SPT, 54 con holgura mínima y 47 en el óptimo (1-4-5-6-3-2-7-8); IAQSB da los mismos valores (con EDD da 53 porque desempata los trabajos 5 y 6 en el orden de llegada)."
+    },
+    "job/montajes_cinco_pedidos": {
+      "origen": "clase",
+      "refs": [
+        {
+          "id": "arango2021montajes",
+          "donde": "diapositiva 6 (cinco pedidos) y la hoja «solución tmds»"
+        }
+      ],
+      "resultado": "ΣS = 114 con el orden A-B-C-D-E",
+      "estado": "verificada",
+      "nota": "Solo hay tiempos de montaje (los de proceso valen 0). La hoja de la clase da 97 con la secuencia cíclica D-C-A-B-E (vuelve al primero); IAQSB da 97 con «Programación cíclica» y el óptimo exacto, y 64 si no hay que volver al primero."
+    },
+    "job/paralelas_tres_maquinas": {
+      "origen": "original",
+      "refs": [],
+      "resultado": "Cmax = 15",
+      "estado": "verificada",
+      "nota": "Seis trabajos en tres máquinas no relacionadas (J1 no puede ir a M3), escrito para IAQSB."
+    },
+    "job/taller_flexible": {
+      "origen": "original",
+      "refs": [],
+      "resultado": "Cmax = 16",
+      "estado": "verificada",
+      "nota": "Taller con dos tornos iguales, una fresa e inspección, escrito para IAQSB."
+    },
+    "job/flujo_cuatro_maquinas": {
+      "origen": "clase",
+      "refs": [
+        {
+          "id": "arango2021flowshop",
+          "donde": "diapositiva 11 (cinco trabajos en cuatro máquinas) y la hoja «solución flow shop»"
+        }
+      ],
+      "resultado": "Cmax = 46",
+      "estado": "verificada",
+      "nota": "La hoja de la clase da Cmax = 46 con CDS (2-4-1-3-5) y con Solver (2-1-4-3-5)."
+    },
+    "toc/p_y_q": {
+      "origen": "adaptado",
+      "refs": [
+        {
+          "id": "goldratt1990",
+          "donde": "ejemplo de los productos P y Q"
+        }
+      ],
+      "resultado": "utilidad neta 300",
+      "estado": "por_verificar",
+      "pendiente": "Los datos siguen la versión más difundida del ejemplo P y Q (cuatro recursos de 2400 minutos, gasto de operación 6000); confirmar el capítulo y los tiempos de C y D en el libro.",
+      "nota": "La mezcla de TOC (100 P y 30 Q) deja 300 de utilidad; la tradicional por margen (50 Q y 60 P) pierde 300."
+    },
+    "toc/kanban_clase": {
+      "origen": "clase",
+      "refs": [
+        {
+          "id": "arango2022jit",
+          "donde": "diapositivas 13 y 14 (cálculo del número de contenedores kanban)"
+        }
+      ],
+      "resultado": "N = 4 (3.52 sin redondear)",
+      "estado": "verificada"
     }
   }
 }
