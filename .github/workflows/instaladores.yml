@@ -20,7 +20,23 @@ permissions:
   contents: write
 
 jobs:
+  # con etiqueta: el borrador de la versión se crea una sola vez antes de compilar. Si cada
+  # sistema lo creara al terminar, saldrían varios borradores (GitHub ordena «v0.10.0» antes
+  # de «v0.4.0» y la acción que buscaba el borrador no lo encontraba en la primera página).
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Borrador de la versión
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "$GITHUB_REF_NAME" --notes "Instaladores de $GITHUB_REF_NAME."
+          fi
+
   compilar:
+    needs: preparar
     strategy:
       fail-fast: false
       matrix:
@@ -124,12 +140,13 @@ jobs:
 
       - name: Publicar en la versión (solo con etiqueta)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          files: |
-            target/${{ matrix.triple }}/release/bundle/nsis/*.exe
-            target/${{ matrix.triple }}/release/bundle/dmg/*.dmg
-            target/${{ matrix.triple }}/release/bundle/deb/*.deb
-            target/${{ matrix.triple }}/release/bundle/rpm/*.rpm
-            target/${{ matrix.triple }}/release/bundle/appimage/*.AppImage
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # se suben al borrador que creó «preparar» (gh lo encuentra por la etiqueta, también en borrador)
+          shopt -s nullglob
+          b="target/${{ matrix.triple }}/release/bundle"
+          archivos=("$b"/nsis/*.exe "$b"/dmg/*.dmg "$b"/deb/*.deb "$b"/rpm/*.rpm "$b"/appimage/*.AppImage)
+          if [ ${#archivos[@]} -eq 0 ]; then echo "no hay instaladores"; exit 1; fi
+          gh release upload "$GITHUB_REF_NAME" "${archivos[@]}" --clobber --repo "$GITHUB_REPOSITORY"
