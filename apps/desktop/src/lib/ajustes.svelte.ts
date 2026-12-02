@@ -34,6 +34,8 @@ interface Datos {
   pasos: boolean;
   /** Animaciones de Nativo (el robot del asistente). */
   nativo: boolean;
+  /** Opciones del Solver de Excel (para las materias que se trabajan en Excel). */
+  excel: boolean;
   /** Autor, curso e institución para la portada de los informes. */
   autor: string;
   curso: string;
@@ -52,6 +54,7 @@ const DEF: Datos = {
   razonamiento: 'auto',
   pasos: true,
   nativo: true,
+  excel: true,
   autor: '',
   curso: '',
   institucion: ''
@@ -86,6 +89,7 @@ class Ajustes {
   razonamiento = $state<Razonamiento>(this.d.razonamiento);
   pasos = $state(this.d.pasos);
   nativo = $state(this.d.nativo);
+  excel = $state(this.d.excel ?? true);
   autor = $state(this.d.autor);
   curso = $state(this.d.curso);
   institucion = $state(this.d.institucion);
@@ -107,6 +111,7 @@ class Ajustes {
       razonamiento: this.razonamiento,
       pasos: this.pasos,
       nativo: this.nativo,
+      excel: this.excel,
       autor: this.autor,
       curso: this.curso,
       institucion: this.institucion

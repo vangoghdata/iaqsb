@@ -65,7 +65,8 @@ Restricciones generales (se reformulan solas con big-M a partir de las cotas): a
 indicadoras «y[i] = 1 -> e <= b» o «si y[i] = 1 entonces …», disyunciones «e1 <= b1 o e2 <= b2», atmost(k, …), atleast, exactly, implies(a, b); objetivo cuadrático; varios objetivos por prioridad. \
 check_model revisa el texto (errores con línea y columna). El informe trae las variables por índices (tables). \
 Más herramientas: what_if (barre un dato, en paralelo), parametric_analysis (objetivo vs un costo o lado derecho, con los puntos de quiebre exactos), \
-tune_parameters (ajuste automático del motor), export_report (informe en Word, PDF, HTML, Excel o Markdown para entregar), export_excel e import_excel.\n\
+tune_parameters (ajuste automático del motor), export_report (informe en Word, PDF, HTML, Excel o Markdown para entregar), export_excel e import_excel, \
+y excel_solver (el libro con el modelo de Solver ya cargado, como en las materias que usan Excel, o resolverlo con el Solver de Excel en Windows).\n\
 Cita las fuentes del informe (APA 7) y advierte las que digan «por verificar». Las cotas infinitas se escriben \"M\" o \"-M\". Responde en el idioma del usuario.\n\
 Idioma: todas las herramientas aceptan language = \"es\" (por defecto), \"en\" (inglés) o \"pt\" (portugués) para recibir informes, ejemplos y fuentes en ese idioma. \
 Language: every tool accepts language = \"en\" to get reports, examples and sources in English (or \"pt\" for Portuguese). \
@@ -259,6 +260,13 @@ fn tools_es() -> Value {
             "description": "Guarda el modelo de cualquier módulo como libro de Excel (.xlsx): una hoja por tabla del editor (como en la aplicación) y una hoja IAQSB con el modelo completo. Se puede editar en Excel y volver a abrir con import_excel.",
             "inputSchema": {"type": "object", "properties": {"module": module_prop(), "model": {"type": "object"}, "path": {"type": "string"}}, "required": ["module", "model", "path"]},
             "annotations": {"readOnlyHint": false, "destructiveHint": true, "openWorldHint": false}
+        },
+        {
+            "name": "excel_solver",
+            "title": "Solver de Excel",
+            "description": "Para materias que se trabajan en Excel. action=book: guarda en path un libro de Excel como en clase (datos, celdas de decisión, fórmulas y el modelo de Solver ya cargado: Evolutionary con AllDifferent para la secuenciación de una máquina y flujo; Simplex LP para lp, transporte y asignación). action=run (Windows con Excel): lo resuelve con el Solver de Excel y devuelve su resultado comparado con el óptimo de Nativo. El motor Evolutionary es aleatorio: puede dar otra secuencia con el mismo valor o no llegar al óptimo.",
+            "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["book", "run"]}, "module": module_prop(), "model": {"type": "object"}, "options": {"type": "object"}, "path": {"type": "string", "description": "Dónde guardar el libro (action=book)"}}, "required": ["action", "module", "model"]},
+            "annotations": {"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false}
         },
         {
             "name": "import_excel",
@@ -629,6 +637,22 @@ Los modelos completos están en el resultado estructurado (models[].model): resu
             let p = s("path").ok_or("falta path")?;
             std::fs::write(p, &b).map_err(|e| format!("no se pudo escribir {p}: {e}"))?;
             Ok(plain(json!({"saved": p, "bytes": b.len()})))
+        }
+        "excel_solver" => {
+            let opts = args.get("options").cloned().unwrap_or(Value::Null);
+            match s("action").unwrap_or("book") {
+                "run" => {
+                    let v = api::call("excel_solver_run", json!({"module": module, "model": need("model")?, "options": opts, "lang": lang().code()})).map_err(|e| e.to_string())?;
+                    Ok(plain(v))
+                }
+                _ => {
+                    let v = api::call("excel_solver_book", json!({"module": module, "model": need("model")?, "options": opts})).map_err(|e| e.to_string())?;
+                    let p = s("path").ok_or("falta path (dónde guardar el libro)")?;
+                    let b = api::base64_decode(v["base64"].as_str().unwrap_or("")).map_err(|e| e.to_string())?;
+                    std::fs::write(p, &b).map_err(|e| format!("no se pudo escribir {p}: {e}"))?;
+                    Ok(plain(json!({"saved": p, "bytes": b.len(), "engine": v["engine"], "note": v["note"]})))
+                }
+            }
         }
         "import_excel" => {
             let p = s("path").ok_or("falta path")?;

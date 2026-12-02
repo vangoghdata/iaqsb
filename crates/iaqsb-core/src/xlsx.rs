@@ -1,6 +1,8 @@
-//! Libros de Excel (.xlsx) sin dependencias pesadas: escribir hojas con números
-//! y textos (encabezado en negrita y fijo) y leer los valores de cualquier libro
-//! (Excel, LibreOffice, Google Sheets). Fórmulas: se lee el último valor calculado.
+//! Libros de Excel (.xlsx) sin dependencias pesadas: escribir hojas con números,
+//! textos, fórmulas y celdas de entrada (encabezado en negrita y fijo), con nombres
+//! definidos por hoja (así guarda Excel el modelo de Solver), y leer los valores de
+//! cualquier libro (Excel, LibreOffice, Google Sheets). Fórmulas: se lee el último
+//! valor calculado.
 
 use crate::zip::{self, ZipWriter};
 
@@ -10,6 +12,10 @@ pub enum Cell {
     Num(f64),
     Text(String),
     Bool(bool),
+    /// Fórmula de Excel (sin el «=»), en inglés y con comas: Excel la calcula al abrir.
+    Formula(String),
+    /// Número que el usuario o Solver cambia (celda de decisión), resaltado.
+    Input(f64),
 }
 
 impl Cell {
@@ -19,6 +25,8 @@ impl Cell {
             Cell::Num(x) => fmt_num(*x),
             Cell::Text(s) => s.clone(),
             Cell::Bool(b) => if *b { "TRUE".into() } else { "FALSE".into() },
+            Cell::Formula(f) => format!("={f}"),
+            Cell::Input(x) => fmt_num(*x),
         }
     }
     pub fn num(&self) -> Option<f64> {
@@ -26,7 +34,8 @@ impl Cell {
             Cell::Num(x) => Some(*x),
             Cell::Text(s) => parse_num(s),
             Cell::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
-            Cell::Empty => None,
+            Cell::Input(x) => Some(*x),
+            Cell::Formula(_) | Cell::Empty => None,
         }
     }
     pub fn is_empty(&self) -> bool {
@@ -93,11 +102,13 @@ pub struct Sheet {
     pub rows: Vec<Vec<Cell>>,
     /// Filas de encabezado (en negrita y fijas al desplazarse).
     pub header_rows: usize,
+    /// Nombres definidos de la hoja, ocultos (p. ej. el modelo de Solver: solver_opt, solver_adj…).
+    pub names: Vec<(String, String)>,
 }
 
 impl Sheet {
     pub fn new(name: &str) -> Self {
-        Sheet { name: name.into(), rows: vec![], header_rows: 0 }
+        Sheet { name: name.into(), rows: vec![], header_rows: 0, names: vec![] }
     }
     pub fn cell(&self, r: usize, c: usize) -> &Cell {
         self.rows.get(r).and_then(|row| row.get(c)).unwrap_or(&Cell::Empty)
@@ -195,12 +206,25 @@ pub fn write(sheets: &[Sheet]) -> Vec<u8> {
         wb.push_str(&format!(r#"<sheet name="{}" sheetId="{}" r:id="rId{}"/>"#, esc(n), i + 1, i + 1));
         rels.push_str(&format!(r#"<Relationship Id="rId{}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{}.xml"/>"#, i + 1, i + 1));
     }
-    wb.push_str("</sheets></workbook>");
+    wb.push_str("</sheets>");
+    let names_xml: String = sheets
+        .iter()
+        .enumerate()
+        .flat_map(|(i, sh)| sh.names.iter().map(move |(k, v)| format!(r#"<definedName name="{}" localSheetId="{i}" hidden="1">{}</definedName>"#, esc(k), esc(v))))
+        .collect();
+    if !names_xml.is_empty() {
+        wb.push_str(&format!("<definedNames>{names_xml}</definedNames>"));
+    }
+    // con fórmulas, Excel recalcula todo al abrir el libro
+    if sheets.iter().any(|sh| sh.rows.iter().flatten().any(|c| matches!(c, Cell::Formula(_)))) {
+        wb.push_str(r#"<calcPr calcId="191029" fullCalcOnLoad="1"/>"#);
+    }
+    wb.push_str("</workbook>");
     rels.push_str(&format!(r#"<Relationship Id="rId{}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>"#, sheets.len() + 1));
     z.add("xl/workbook.xml", wb.as_bytes());
     z.add("xl/_rels/workbook.xml.rels", rels.as_bytes());
     // estilos: 0 normal, 1 encabezado (negrita, fondo gris claro, borde inferior)
-    z.add("xl/styles.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F7"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF8E8E93"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs></styleSheet>"#);
+    z.add("xl/styles.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF8E8E93"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>"#);
     for (i, sh) in sheets.iter().enumerate() {
         let ncols = sh.rows.iter().map(|r| r.len()).max().unwrap_or(0);
         let mut x = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">"#);
@@ -229,6 +253,8 @@ pub fn write(sheets: &[Sheet]) -> Vec<u8> {
                     Cell::Num(n) => x.push_str(&format!(r#"<c r="{rf}"{st} t="inlineStr"><is><t>{}</t></is></c>"#, if *n > 0.0 { "M" } else if *n < 0.0 { "-M" } else { "" })),
                     Cell::Bool(b) => x.push_str(&format!(r#"<c r="{rf}"{st} t="b"><v>{}</v></c>"#, *b as u8)),
                     Cell::Text(t) => x.push_str(&format!(r#"<c r="{rf}"{st} t="inlineStr"><is><t xml:space="preserve">{}</t></is></c>"#, esc(t))),
+                    Cell::Formula(f) => x.push_str(&format!(r#"<c r="{rf}"{st}><f>{}</f></c>"#, esc(f.trim_start_matches('=')))),
+                    Cell::Input(n) => x.push_str(&format!(r#"<c r="{rf}" s="2"><v>{n}</v></c>"#)),
                 }
             }
             x.push_str("</row>");
@@ -307,7 +333,7 @@ pub fn read(bytes: &[u8]) -> Result<Vec<Sheet>, String> {
                 rr[col] = cell;
             }
         }
-        out.push(Sheet { name, rows, header_rows: 0 });
+        out.push(Sheet { name, rows, header_rows: 0, names: vec![] });
     }
     if out.is_empty() {
         return Err("el libro no tiene hojas".into());

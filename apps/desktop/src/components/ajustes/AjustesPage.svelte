@@ -152,6 +152,7 @@
             </div>
           </div>
           <label class="check"><input type="checkbox" bind:checked={ajustes.pasos} onchange={() => { app.showSteps = ajustes.pasos; guardar(); }} />{t('Guardar el paso a paso al resolver (tablas del símplex, iteraciones)')}</label>
+          <label class="check"><input type="checkbox" bind:checked={ajustes.excel} onchange={() => guardar()} />{t('Opciones del Solver de Excel, para las materias que se trabajan en Excel: el libro con el modelo de Solver ya cargado y, en Windows con Excel, resolver con su Solver para comparar con Nativo')}</label>
         {:else if ajustes.seccion === 'apariencia'}
           <div class="grupo">
             <h4>{t('Tema')}</h4>

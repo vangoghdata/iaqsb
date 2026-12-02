@@ -16,7 +16,7 @@ const MODULOS_RED = new Set(['net', 'dp', 'mkp', 'vrp']);
 
 /** Módulo de Nativo en que se basa cada tema de curso (c.<curso>.<tema> → net, mrp2…); lo llena shell.init. */
 export const basesDeTemas = new Map<string, string>();
-const baseModulo = (m: string) => basesDeTemas.get(m) ?? m;
+export const baseModulo = (m: string) => basesDeTemas.get(m) ?? m;
 
 export interface Grafo {
   /** Transporte y asignación: orígenes a la izquierda y destinos a la derecha. */

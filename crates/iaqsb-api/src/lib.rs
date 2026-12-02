@@ -11,6 +11,7 @@ pub use iaqsb_core as core;
 mod cadena;
 mod compare;
 mod contexto;
+pub mod solver_excel;
 pub mod cursos;
 mod excel;
 mod informe;
@@ -932,7 +933,7 @@ pub fn call(op: &str, args: Value) -> Result<Value> {
         Ok(mut v) => {
             // los archivos y el BibTeX se devuelven tal cual
             match op {
-                "import_text" | "export_text" | "bibtex" | "render" | "digest" | "export_report" | "export_xlsx" | "echo_text" | "xlsx_text" | "office_text" | "course_format" | "course_context" | "draft_read" | "draft_pack" | "course_pack" => {}
+                "import_text" | "export_text" | "bibtex" | "render" | "digest" | "export_report" | "export_xlsx" | "echo_text" | "xlsx_text" | "office_text" | "course_format" | "course_context" | "excel_solver_book" | "draft_read" | "draft_pack" | "course_pack" => {}
                 // en la lista de ejemplos, «name» es la clave del ejemplo: no se traduce
                 "examples" => {
                     for e in v.as_array_mut().into_iter().flatten() {
@@ -1021,6 +1022,9 @@ fn call_es(op: &str, args: Value, lang: Lang) -> Result<Value> {
             cursos::ESQUEMA_GUIA
         )})),
         "course_context" => Ok(contexto::contexto()),
+        // el libro de Excel con el modelo de Solver cargado, y resolverlo con el Solver de Excel (Windows)
+        "excel_solver_book" => solver_excel::op_libro(&module(), need("model")?, args.get("options").cloned().unwrap_or(Value::Null)),
+        "excel_solver_run" => solver_excel::op_correr(&module(), need("model")?, args.get("options").cloned().unwrap_or(Value::Null)),
         "topic_library" => Ok(cursos::borradores::biblioteca()),
         "draft_import_topic" => cursos::borradores::importar_tema(&need_s("id")?, &need_s("from")?, s("topic_id").as_deref().filter(|x| !x.is_empty()), s("title").as_deref().filter(|x| !x.is_empty())),
         "office_text" => {

@@ -8,4 +8,5 @@ mod fuentes;
 mod guias;
 mod idioma;
 mod motor;
+mod solver_excel;
 mod winqsb_samples;

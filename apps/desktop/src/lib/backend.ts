@@ -241,6 +241,43 @@ export async function saveXlsx(module: string, model: any, current?: string): Pr
   return download(b64Blob(r.base64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), `${base}.xlsx`);
 }
 
+/** El libro de Excel con el modelo de Solver ya cargado (secuenciación, LP, transporte, asignación). */
+export async function saveSolverXlsx(module: string, model: any, options: any): Promise<string | null> {
+  const base = (model.name || t('problema')).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || t('problema');
+  const nombre = `${base} (Solver).xlsx`;
+  const args = { module, model, options, lang: i18n.lang };
+  if (inTauri) {
+    const { save } = await import('@tauri-apps/plugin-dialog');
+    const path = await save({ defaultPath: nombre, filters: [{ name: t('Libro de Excel (.xlsx)'), extensions: ['xlsx'] }] });
+    if (!path) return null;
+    await invoke('save_export', { path, op: 'excel_solver_book', args });
+    return path;
+  }
+  const r = await call<{ base64: string }>('excel_solver_book', { module, model, options });
+  return download(b64Blob(r.base64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), nombre);
+}
+
+export interface ResultadoSolverExcel {
+  engine: string;
+  code: number;
+  message: string;
+  seconds: number;
+  excel_objective: number | null;
+  note?: string;
+  sequence?: string[];
+  report?: any;
+  nativo_sequence?: string[];
+  nativo_headline?: string;
+  nativo_optimal?: boolean;
+  nativo_objective?: number | null;
+  values?: { name: string; value: number }[];
+}
+
+/** Resuelve con el Solver de Excel (Windows con Excel) y trae la comparación con Nativo. */
+export async function solverExcel(module: string, model: any, options: any): Promise<ResultadoSolverExcel> {
+  return call<ResultadoSolverExcel>('excel_solver_run', { module, model, options });
+}
+
 export interface McpInfo {
   server_path: string;
   cli_path: string;

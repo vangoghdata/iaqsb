@@ -396,6 +396,9 @@ pub struct JobOptions {
     pub cyclic: bool,
     /// Segundos como máximo para los métodos exactos.
     pub time_limit: f64,
+    /// Una máquina y flujo: secuencia para evaluar (los trabajos en orden, separados
+    /// por comas o flechas); vacío = la decide el método.
+    pub sequence: String,
     pub schedules: u32,
     pub seed: u64,
 }
@@ -415,6 +418,7 @@ impl Default for JobOptions {
             flow_method: FlowMethod::Cds,
             cyclic: false,
             time_limit: 30.0,
+            sequence: String::new(),
             schedules: 1000,
             seed: 27437,
         }
@@ -2028,6 +2032,10 @@ impl TypedModule for JobMod {
                 Field::choice("flow_method", "Método", &flow_opts).comparable().default("cds").show_if("problem_type", &["flow_shop"]),
                 Field::boolean("cyclic", "Programación cíclica (al final se vuelve a montar el primer trabajo)", false).show_if("problem_type", &["single_machine"]),
                 Field::number("time_limit", "Tiempo máximo del óptimo (segundos)").default(30.0),
+                Field::text("sequence", "Secuencia propia (opcional)")
+                    .optional()
+                    .help("Para evaluar una secuencia: los trabajos en orden, separados por comas (p. ej. A, D, C, B)")
+                    .show_if("problem_type", &["single_machine", "flow_shop"]),
                 Field::integer("schedules", "Programas aleatorios", 1000),
                 Field::integer("seed", "Semilla", 27437),
             ],
@@ -2143,7 +2151,30 @@ fn solve(m: &JobModel, o: &JobOptions) -> Result<Report, ModError> {
         (best.unwrap().1, format!("el mejor de {k} programas aleatorios"))
     };
     let trace_n = 40;
-    let (sched, method_txt) = match m.problem_type {
+    // secuencia dada (para revisar una respuesta o la que encontró otro programa)
+    let fixed: Option<Vec<usize>> = if o.sequence.trim().is_empty() {
+        None
+    } else {
+        if !matches!(m.problem_type, JobType::SingleMachine | JobType::FlowShop) {
+            return invalid("la secuencia propia es para una máquina y el flujo");
+        }
+        let mut ord = vec![];
+        for part in o.sequence.split([',', ';', '→', '>', '-']).map(str::trim).filter(|x| !x.is_empty()) {
+            let j = d.names.iter().position(|x| x.eq_ignore_ascii_case(part)).ok_or_else(|| ModError::Invalid(format!("la secuencia nombra «{part}», que no es un trabajo")))?;
+            if ord.contains(&j) {
+                return invalid(format!("la secuencia repite «{part}»"));
+            }
+            ord.push(j);
+        }
+        if ord.len() != n {
+            return invalid(format!("la secuencia debe tener los {n} trabajos"));
+        }
+        Some(ord)
+    };
+    let (sched, method_txt) = if let Some(ord) = &fixed {
+        (seq_sched(&d, ord), "secuencia dada".to_string())
+    } else {
+        match m.problem_type {
         JobType::JobShop | JobType::SingleMachine | JobType::ParallelMachines => {
             let method = if m.problem_type == JobType::JobShop {
                 o.shop_method
@@ -2289,6 +2320,7 @@ fn solve(m: &JobModel, o: &JobOptions) -> Result<Report, ModError> {
                     (seq_sched(&d, &ord), h.label().to_string())
                 }
             }
+        }
         }
     };
     let ms = measures(&d, &sched);

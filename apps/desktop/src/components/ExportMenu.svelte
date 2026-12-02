@@ -9,7 +9,8 @@
   import { motor } from '../lib/motor.svelte';
   import { ui } from '../lib/ui.svelte';
   import { t } from '../lib/i18n.svelte';
-  import { saveXlsx } from '../lib/backend';
+  import { saveXlsx, saveSolverXlsx, solverExcel, inTauri, type ResultadoSolverExcel } from '../lib/backend';
+  import { baseModulo } from '../lib/grafo';
   import { comaInformes, exportarInforme, FORMATOS, type ArgsInforme, type Formato } from '../lib/excel';
 
   let { modulo }: { modulo: string } = $props();
@@ -126,6 +127,51 @@
     }
   }
 
+  // Excel y su Solver: secuenciación (una máquina y flujo), LP, transporte y asignación
+  const base = $derived(baseModulo(modulo));
+  const conSolver = $derived.by(() => {
+    if (!ajustes.excel) return false;
+    const pt = esLp ? '' : st?.model?.problem_type;
+    if (base === 'lp') return true;
+    if (base === 'job') return pt === 'single_machine' || pt === 'flow_shop';
+    if (base === 'net') return pt === 'transportation' || pt === 'assignment';
+    return false;
+  });
+  const enWindows = typeof navigator !== 'undefined' && /windows/i.test(navigator.userAgent);
+  let solverOcupado = $state(false);
+  let solverRes = $state<ResultadoSolverExcel | null>(null);
+  function opcionesActuales(): any {
+    return esLp ? {} : plano(st?.options ?? {});
+  }
+  async function libroSolver() {
+    if (solverOcupado) return;
+    solverOcupado = true;
+    try {
+      const r = await saveSolverXlsx(modulo, modelo(), opcionesActuales());
+      if (r) {
+        abierto = false;
+        ui.avisar(t('Libro con el Solver guardado: {0}', r.split(/[\\/]/).pop()));
+      }
+    } catch (e) {
+      ui.avisar(t('No se pudo armar el libro con el Solver: {0}', e instanceof Error ? e.message : String(e)), 'error');
+    } finally {
+      solverOcupado = false;
+    }
+  }
+  async function correrSolver() {
+    if (solverOcupado) return;
+    solverOcupado = true;
+    solverRes = null;
+    ui.avisar(t('Excel está resolviendo con su Solver (puede tardar un minuto)…'), 'info');
+    try {
+      solverRes = await solverExcel(modulo, modelo(), opcionesActuales());
+    } catch (e) {
+      ui.avisar(t('No se pudo resolver con el Solver de Excel: {0}', e instanceof Error ? e.message : String(e)), 'error');
+    } finally {
+      solverOcupado = false;
+    }
+  }
+
   async function modeloExcel() {
     if (guardandoModelo) return;
     guardandoModelo = true;
@@ -210,6 +256,29 @@
           <Icon name="tabla" size={15} />{t('Guardar el modelo en Excel (.xlsx)')}
         </button>
       </div>
+      {#if conSolver}
+        <div class="modelo">
+          <span class="ml">{t('Solver de Excel')}</span>
+          <button class="btn ghost" onclick={libroSolver} disabled={solverOcupado} title={t('El libro como en clase: datos, celdas de decisión, fórmulas y el modelo de Solver ya cargado. En Excel: Datos → Solver → Resolver')}>
+            <Icon name="tabla" size={15} />{t('Libro con el modelo de Solver (.xlsx)')}
+          </button>
+          {#if inTauri && enWindows}
+            <button class="btn ghost" onclick={correrSolver} disabled={solverOcupado} title={t('Abre Excel sin mostrarlo, resuelve con su Solver y compara con Nativo')}>
+              {#if solverOcupado}<span class="spinner" aria-hidden="true"></span>{t('Excel está resolviendo…')}{:else}<Icon name="jugar" size={15} />{t('Resolver con el Solver de Excel')}{/if}
+            </button>
+          {/if}
+          {#if solverRes}
+            <div class="solver-res">
+              <p><strong>{t('Solver de Excel ({0})', solverRes.engine)}</strong>: {solverRes.message} ({t('{0} s', solverRes.seconds)})</p>
+              <p>{t('Objetivo en Excel')}: <strong>{solverRes.excel_objective ?? '–'}</strong>{#if solverRes.sequence} · {solverRes.sequence.join(' → ')}{/if}</p>
+              {#if solverRes.values}<p class="vals">{solverRes.values.map((v) => `${v.name} = ${v.value}`).join(' · ')}</p>{/if}
+              <p>{t('Nativo')}: {solverRes.nativo_headline}</p>
+              {#if solverRes.engine === 'Evolutionary'}<p class="nota">{t('El motor Evolutionary de Excel es aleatorio: puede dar otra secuencia con el mismo valor o quedarse sin el óptimo. Nativo prueba el óptimo.')}</p>{/if}
+              {#if solverRes.note}<p class="nota">{solverRes.note}</p>{/if}
+            </div>
+          {/if}
+        </div>
+      {/if}
     </div>
   {/if}
 </div>
@@ -288,6 +357,21 @@
   }
   .b-html {
     --c: #ffa24c;
+  }
+  .solver-res {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-soft, rgba(127, 127, 127, 0.08));
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .solver-res p {
+    margin: 0 0 4px;
+  }
+  .solver-res .vals {
+    font-family: var(--mono, monospace);
+    font-size: 12px;
   }
   .b-xlsx {
     --c: #4cc77f;
