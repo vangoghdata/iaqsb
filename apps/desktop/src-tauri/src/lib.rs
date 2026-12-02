@@ -3,6 +3,7 @@
 //! La interfaz web llama a estos comandos; todos delegan en iaqsb-api, el mismo
 //! núcleo que usan la línea de comandos y el servidor MCP.
 
+mod burbuja;
 mod puentes;
 mod red;
 
@@ -183,7 +184,34 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        // modo burbuja: el atajo global toma una captura y se la pasa al asistente
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _atajo, ev| {
+                    if ev.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        burbuja::capturar(app);
+                    }
+                })
+                .build(),
+        )
         .manage(red::Pedidos::default())
+        .manage(burbuja::Burbuja::default())
+        // con el modo burbuja, cerrar la ventana la esconde: Nativo sigue en la bandeja
+        .on_window_event(|w, e| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = e {
+                if w.label() == "main" {
+                    use tauri::Manager;
+                    let activa = w.app_handle().state::<burbuja::Burbuja>().activa.load(std::sync::atomic::Ordering::SeqCst);
+                    if activa {
+                        api.prevent_close();
+                        let _ = w.hide();
+                    }
+                } else if w.label() == "burbuja" {
+                    api.prevent_close();
+                    let _ = w.hide();
+                }
+            }
+        })
         .setup(|app| {
             // si el equipo no tiene R con forecast, las series de tiempo usan el R de la app (webR)
             puentes::registrar_webr(app.handle().clone());
@@ -207,7 +235,14 @@ pub fn run() {
             puentes::conversacion_leer,
             puentes::conversacion_borrar,
             puentes::conversaciones_listar,
-            puentes::conversaciones_carpeta
+            puentes::conversaciones_carpeta,
+            burbuja::burbuja_config,
+            burbuja::burbuja_respuesta,
+            burbuja::burbuja_estado,
+            burbuja::burbuja_cerrar,
+            burbuja::burbuja_tamano,
+            burbuja::burbuja_abrir,
+            burbuja::burbuja_capturar
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar IAQSB");

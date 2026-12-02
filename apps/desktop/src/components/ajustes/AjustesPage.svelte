@@ -1,4 +1,11 @@
 <script lang="ts">
+  import { configurarBurbuja, instruccionBurbuja } from '../../lib/burbuja.svelte';
+  let errorBurbuja = $state<string | null>(null);
+  async function aplicarBurbuja() {
+    guardar();
+    errorBurbuja = await configurarBurbuja();
+  }
+
   import { MARCA } from '../../lib/marca';
   // Ajustes de IAQSB: idioma, nivel, apariencia, números, motor, archivos,
   // informes, inteligencia artificial, atajos y «acerca de» (cómo citar, licencia).
@@ -152,6 +159,20 @@
             </div>
           </div>
           <label class="check"><input type="checkbox" bind:checked={ajustes.pasos} onchange={() => { app.showSteps = ajustes.pasos; guardar(); }} />{t('Guardar el paso a paso al resolver (tablas del símplex, iteraciones)')}</label>
+          {#if inTauri}
+            <div class="grupo">
+              <h4>{t('Modo burbuja')}</h4>
+              <p class="ayuda">{t('Nativo queda en la bandeja del sistema (junto al reloj): al cerrar la ventana no se sale. Con el atajo o con clic derecho en el ícono → «Capturar y preguntar», recortas una parte de la pantalla, el asistente la responde y la respuesta sale en una burbuja, sin sonido y sin abrir la ventana.')}</p>
+              <label class="check"><input type="checkbox" bind:checked={ajustes.burbuja} onchange={aplicarBurbuja} />{t('Activar el modo burbuja')}</label>
+              {#if ajustes.burbuja}
+                <label class="fila-b"><span>{t('Atajo de teclado')}</span><input class="campo" bind:value={ajustes.burbujaAtajo} onchange={aplicarBurbuja} placeholder="Alt+Shift+Q" /></label>
+                <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaRegion} onchange={aplicarBurbuja} />{t('Recortar una parte de la pantalla (si no, se captura la pantalla completa)')}</label>
+                <label class="fila-b col"><span>{t('Qué se le pide al asistente con cada captura')}</span><textarea class="campo" rows="3" bind:value={ajustes.burbujaPrompt} onchange={() => guardar()} placeholder={instruccionBurbuja()}></textarea></label>
+                {#if errorBurbuja}<p class="ayuda mala">{errorBurbuja}</p>{/if}
+                <p class="ayuda">{t('Usa el modelo de IA conectado en «Inteligencia artificial». Cada captura queda como una conversación del asistente.')}</p>
+              {/if}
+            </div>
+          {/if}
           <label class="check"><input type="checkbox" bind:checked={ajustes.excel} onchange={() => guardar()} />{t('Opciones del Solver de Excel, para las materias que se trabajan en Excel: el libro con el modelo de Solver ya cargado y, en Windows con Excel, resolver con su Solver para comparar con Nativo')}</label>
         {:else if ajustes.seccion === 'apariencia'}
           <div class="grupo">
@@ -522,5 +543,23 @@
     .lado h2 {
       width: 100%;
     }
+  }
+  .fila-b {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+  }
+  .fila-b.col {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .fila-b textarea {
+    resize: vertical;
+    font: inherit;
+  }
+  .ayuda.mala {
+    color: var(--bad);
   }
 </style>

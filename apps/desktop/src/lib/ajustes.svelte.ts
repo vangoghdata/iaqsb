@@ -36,6 +36,14 @@ interface Datos {
   nativo: boolean;
   /** Opciones del Solver de Excel (para las materias que se trabajan en Excel). */
   excel: boolean;
+  /** Modo burbuja: Nativo queda en la bandeja y responde capturas en una burbuja. */
+  burbuja: boolean;
+  /** Atajo de teclado global para capturar y preguntar. */
+  burbujaAtajo: string;
+  /** Captura de una parte de la pantalla (si no, la pantalla completa). */
+  burbujaRegion: boolean;
+  /** Lo que se le pide al asistente con cada captura (vacío = lo de siempre). */
+  burbujaPrompt: string;
   /** Autor, curso e institución para la portada de los informes. */
   autor: string;
   curso: string;
@@ -55,6 +63,10 @@ const DEF: Datos = {
   pasos: true,
   nativo: true,
   excel: true,
+  burbuja: false,
+  burbujaAtajo: 'Alt+Shift+Q',
+  burbujaRegion: true,
+  burbujaPrompt: '',
   autor: '',
   curso: '',
   institucion: ''
@@ -90,6 +102,10 @@ class Ajustes {
   pasos = $state(this.d.pasos);
   nativo = $state(this.d.nativo);
   excel = $state(this.d.excel ?? true);
+  burbuja = $state(this.d.burbuja ?? false);
+  burbujaAtajo = $state(this.d.burbujaAtajo ?? 'Alt+Shift+Q');
+  burbujaRegion = $state(this.d.burbujaRegion ?? true);
+  burbujaPrompt = $state(this.d.burbujaPrompt ?? '');
   autor = $state(this.d.autor);
   curso = $state(this.d.curso);
   institucion = $state(this.d.institucion);
@@ -112,6 +128,10 @@ class Ajustes {
       pasos: this.pasos,
       nativo: this.nativo,
       excel: this.excel,
+      burbuja: this.burbuja,
+      burbujaAtajo: this.burbujaAtajo,
+      burbujaRegion: this.burbujaRegion,
+      burbujaPrompt: this.burbujaPrompt,
       autor: this.autor,
       curso: this.curso,
       institucion: this.institucion
