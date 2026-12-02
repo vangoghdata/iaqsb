@@ -269,6 +269,19 @@ fn tools_es() -> Value {
             "annotations": {"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false}
         },
         {
+            "name": "course_folder",
+            "title": "Material de un curso (carpeta)",
+            "description": "Lee la carpeta con el material de un curso (diapositivas .pptx con el texto de los diagramas SmartArt, PDF, Word, libros de Excel, notas, guiones de R o Python) para responder con base en él. action=scan: los archivos con el título de cada diapositiva, página u hoja; action=search: las diapositivas o páginas que mejor responden a query (BM25, sin tildes); action=read: el texto de un archivo (path) o de unas partes (from, to). Cita el archivo y la diapositiva de donde sale cada cosa.",
+            "inputSchema": {"type": "object", "properties": {
+                "action": {"type": "string", "enum": ["scan", "search", "read"]},
+                "folder": {"type": "string", "description": "Ruta de la carpeta del curso"},
+                "query": {"type": "string", "description": "Palabras que se buscan (action=search)"},
+                "path": {"type": "string", "description": "Archivo dentro de la carpeta (action=read)"},
+                "from": {"type": "integer"}, "to": {"type": "integer"}
+            }, "required": ["action", "folder"]},
+            "annotations": ro
+        },
+        {
             "name": "import_excel",
             "title": "Excel a modelo",
             "description": "Lee un libro de Excel (.xlsx) como modelo: uno hecho por IAQSB (trae el módulo) o uno propio indicando module (y problem_type). En LP-ILP, la hoja va como en WinQSB: variables en la primera fila, el objetivo en la segunda (Max o Min) y cada restricción con su sentido (<=, >=, =) y su lado derecho.",
@@ -653,6 +666,15 @@ Los modelos completos están en el resultado estructurado (models[].model): resu
                     Ok(plain(json!({"saved": p, "bytes": b.len(), "engine": v["engine"], "note": v["note"]})))
                 }
             }
+        }
+        "course_folder" => {
+            let op = match s("action").unwrap_or("scan") {
+                "search" => "knowledge_search",
+                "read" => "knowledge_read",
+                _ => "knowledge_scan",
+            };
+            let v = api::call(op, args.clone()).map_err(|e| e.to_string())?;
+            Ok(plain(v))
         }
         "import_excel" => {
             let p = s("path").ok_or("falta path")?;

@@ -12,6 +12,18 @@
   import Icon from '../Icon.svelte';
   import SelectorTemaCompacto from '../tema/SelectorTemaCompacto.svelte';
   import ConexionIA from './ConexionIA.svelte';
+  import { conocimiento, CARACTERES_POR_TOKEN } from '../../lib/conocimiento.svelte';
+  // la carpeta del curso se lee al abrir la sección (rápido: el núcleo recuerda lo que no cambió)
+  $effect(() => {
+    if (ajustes.abierta && ajustes.seccion === 'ia' && conocimiento.carpeta && conocimiento.leida !== conocimiento.carpeta && !conocimiento.cargando) void conocimiento.cargar();
+  });
+  const VENTANAS = [32000, 128000, 200000, 400000, 1000000];
+  // el mismo presupuesto que usa el chat (chat.svelte.ts → prepararMaterial)
+  const cabeTodo = $derived.by(() => {
+    const v = Math.max(8000, ajustes.contextoVentana || 200000);
+    const limite = v - Math.min(64000, Math.round(v * 0.25)) - 2000;
+    return conocimiento.total <= Math.max(0, Math.min(v * 0.35, (limite - 9000) * 0.5)) * CARACTERES_POR_TOKEN;
+  });
   import { ajustes, VERSION } from '../../lib/ajustes.svelte';
   import { motor, type Metodo } from '../../lib/motor.svelte';
   import { shell } from '../../lib/shell.svelte';
@@ -284,6 +296,46 @@
             <h4>{t('Conectar la API del asistente')}</h4>
             <p class="ayuda">{t('El asistente funciona con el modelo que elijas: Claude, ChatGPT, Gemini, Qwen, DeepSeek, Llama, Mistral, Grok o cualquier otro, con OpenRouter, con la API de cada empresa, con un modelo en tu propio equipo (Ollama, LM Studio) o con el servidor de tu universidad. Con los modelos que usan herramientas, resuelve, compara y explica con el mismo motor de IAQSB.')}</p>
             <ConexionIA />
+          </div>
+          <div class="grupo">
+            <h4>{t('Carpeta del curso')}</h4>
+            <p class="ayuda">{t('Pon en una carpeta el material de tu curso (diapositivas, PDF, Word, los Excel resueltos del profesor, notas, guiones de R o Python y los programas que usan) y el asistente lo conocerá: responde la teoría y los ejercicios como los enseña el curso y dice de qué diapositiva sale cada cosa. Si una diapositiva es solo imágenes, el asistente puede mirarla.')}</p>
+            <div class="carpeta">
+              <input class="campo" value={ajustes.conocimientoCarpeta} placeholder={inTauri ? t('Ninguna') : 'C:/Users/…/Curso'} readonly={inTauri} onchange={(e) => { ajustes.conocimientoCarpeta = e.currentTarget.value.trim(); guardar(); void conocimiento.cargar(); }} />
+              {#if inTauri}<button class="btn" onclick={() => conocimiento.elegir()}>{t('Elegir carpeta…')}</button>{/if}
+              {#if ajustes.conocimientoCarpeta}
+                <button class="btn ghost" disabled={conocimiento.cargando} onclick={() => conocimiento.cargar()}>{t('Volver a leer')}</button>
+                <button class="btn ghost" onclick={() => conocimiento.quitar()}>{t('Quitar')}</button>
+              {/if}
+            </div>
+            {#if conocimiento.cargando}
+              <p class="ayuda">{t('Leyendo la carpeta…')}</p>
+            {:else if conocimiento.error}
+              <p class="ayuda mala">{conocimiento.error}</p>
+            {:else if ajustes.conocimientoCarpeta && conocimiento.archivos.length}
+              <p class="ayuda">
+                {t('{0} archivos, unos {1} tokens de texto.', conocimiento.archivos.length, num(conocimiento.tokens, 0))}
+                {cabeTodo ? t('Todo cabe en el contexto: el asistente lo lee completo en cada conversación.') : t('No cabe todo: entran completas las diapositivas y notas que quepan y, del resto, un índice que el asistente busca y lee cuando lo necesita.')}
+              </p>
+              <details class="archivos-curso">
+                <summary>{t('Ver los archivos leídos')}</summary>
+                <ul>
+                  {#each conocimiento.archivos as f (f.path)}
+                    <li><span class="ruta">{f.path}</span> <span class="muted">{f.kind}{f.parts ? ` · ${f.parts}` : ''}{f.chars ? ` · ${num(Math.round(f.chars / CARACTERES_POR_TOKEN), 0)} tokens` : ''}</span>{#if f.note}<span class="nota"> — {f.note}</span>{/if}</li>
+                  {/each}
+                </ul>
+              </details>
+            {/if}
+          </div>
+          <div class="grupo">
+            <h4>{t('Memoria de la conversación')}</h4>
+            <label class="fila-b"><span>{t('Ventana de contexto del modelo')}</span>
+              <select class="campo" value={String(ajustes.contextoVentana)} onchange={(e) => { ajustes.contextoVentana = Number(e.currentTarget.value); guardar(); }}>
+                {#each VENTANAS as v (v)}<option value={String(v)}>{num(v, 0)} tokens</option>{/each}
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" bind:checked={ajustes.autocompactar} onchange={() => guardar()} />{t('Autocompactar: cuando la conversación se acerca al límite, lo más antiguo se resume y se sigue con el contexto libre (en pantalla sigue todo)')}</label>
+            <p class="ayuda">{t('Claude y GPT-5 manejan 200 000 tokens o más (algunos, 1 000 000); los modelos de tu equipo (Ollama, LM Studio) suelen tener entre 8 000 y 128 000. Con una ventana más pequeña entra menos material completo y se compacta antes.')}</p>
           </div>
           <div class="grupo">
             <h4>{t('Claude Desktop y otras IA (MCP)')}</h4>
@@ -577,6 +629,30 @@
   .fila-b textarea {
     resize: vertical;
     font: inherit;
+  }
+  .carpeta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .carpeta .campo {
+    flex: 1;
+    min-width: 220px;
+  }
+  .archivos-curso ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    max-height: 220px;
+    overflow: auto;
+  }
+  .archivos-curso .muted {
+    color: var(--ink-3, #888);
+  }
+  .archivos-curso .nota {
+    color: var(--ink-3, #888);
+    font-style: italic;
   }
   .atajos {
     margin: 2px 0 6px 26px;

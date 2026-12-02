@@ -26,6 +26,7 @@ import { shell } from './shell.svelte';
 import { ui } from './ui.svelte';
 import { fetchIA } from './red';
 import { creador } from './creador.svelte';
+import { conocimiento, definicionesMaterial, herramientaMaterial, CARACTERES_POR_TOKEN } from './conocimiento.svelte';
 import { cabeceras, detalleError, urlChat, type Conexion } from './proveedores';
 import {
   Acumulador,
@@ -121,6 +122,8 @@ export interface Fuente {
 }
 
 class ErrorChat extends Error {
+  /** La conversación no cabe en el contexto del modelo (se compacta y se reintenta). */
+  largo = false;
   constructor(
     message: string,
     public reintentable = false
@@ -618,6 +621,14 @@ function etiquetaBase(nombre: string, entrada: string, estado: EstadoHerramienta
       return listo ? t('Código de R ejecutado') : t('Ejecutando código de R…');
     case 'run_python':
       return listo ? t('Código de Python ejecutado') : t('Ejecutando código de Python…');
+    case 'search_course_material':
+      return listo ? t('Material del curso consultado') : t('Buscando en el material del curso…');
+    case 'read_course_material':
+      return listo ? t('Leído: {0}', ruta) : t('Leyendo {0}…', ruta || t('el material del curso'));
+    case 'list_course_material':
+      return listo ? t('Archivos del curso listados') : t('Listando los archivos del curso…');
+    case 'view_course_material':
+      return listo ? t('Visto: {0}', ruta) : t('Mirando {0}…', ruta || t('el material del curso'));
     case 'get_course_format':
       return listo ? t('Formato de los cursos leído') : t('Leyendo el formato de los cursos…');
     case 'get_course':
@@ -711,16 +722,24 @@ class Chat {
   private abiertoAntes = false;
 
   private historial: MensajeApi[] = [];
+  /** Veces que se compactó esta conversación. */
+  compactaciones = $state(0);
+  /** Ya se avisó en esta respuesta que se acortaron resultados (un aviso por respuesta). */
+  private avisoRecorte = false;
   /**
    * Instrucciones de sistema de la conversación, fijas desde la primera pregunta: Claude ata sus
    * bloques de razonamiento al historial exacto (sistema incluido), así que no pueden cambiar a
    * mitad de la conversación. Lo que cambia (el problema abierto) va en cada pregunta.
    */
   private sistemaFijo: string | null = null;
+  /** Material de la carpeta del curso de esta conversación (va después de las instrucciones). */
+  private materialFijo: string | null = null;
   private ctrl: AbortController | null = null;
   private n = 0;
   /** Archivos que adjuntó el usuario en esta conversación: quedan en la carpeta de trabajo de run_r y run_python. */
   private archivos: Archivo[] = [];
+  /** Imágenes o PDF que pidió ver el modelo (view_course_material): van tras los resultados de la ronda. */
+  private mediosModelo: Bloque[] = [];
   /** Gráficas de la última herramienta (run_r, run_python) para mostrarlas en el chat. */
   private imagenesHerramienta: string[] | null = null;
   /** Las escrituras en disco van en orden. */
@@ -817,6 +836,8 @@ class Chat {
     this.mensajes = [];
     this.historial = [];
     this.sistemaFijo = null;
+    this.materialFijo = null;
+    this.compactaciones = 0;
     this.archivos = [];
     this.error = null;
     this.adjunto = null;
@@ -1055,7 +1076,18 @@ class Chat {
       for (let ronda = 1; ; ronda++) {
         const ultima = ronda > MAX_RONDAS;
         inicioRonda = msg.partes.length;
-        const r = await this.pedirConReintentos(msg, ctrl.signal, ultima);
+        if (ronda === 1) {
+          this.avisoRecorte = false;
+          await this.prepararMaterial();
+        }
+        await this.compactarSiHaceFalta(msg, ctrl.signal);
+        let r: Awaited<ReturnType<typeof this.pedirConReintentos>>;
+        try {
+          r = await this.pedirConReintentos(msg, ctrl.signal, ultima);
+        } catch (e) {
+          if (!(e instanceof ErrorChat && e.largo) || !(await this.compactarSiHaceFalta(msg, ctrl.signal, true))) throw e;
+          r = await this.pedirConReintentos(msg, ctrl.signal, ultima);
+        }
         // llamadas que no se van a ejecutar (respuesta cortada, o ya no hay más rondas): fuera
         // del historial, porque una llamada sin resultado hace fallar la pregunta siguiente
         const ejecutar = r.stop === 'tool_use' && ronda <= MAX_RONDAS + 1;
@@ -1070,10 +1102,14 @@ class Chat {
           // las respuestas de las herramientas van juntas en el siguiente mensaje del usuario
           const resultados: MensajeApi = { role: 'user', content: [] };
           this.historial.push(resultados);
+          this.mediosModelo = [];
           for (const u of usos) {
             if (ctrl.signal.aborted) break;
             resultados.content.push(await this.ejecutar(u, msg));
           }
+          // (la API pide los tool_result primero; las imágenes y los PDF, después)
+          if (this.mediosModelo.length) resultados.content.push(...this.mediosModelo);
+          this.mediosModelo = [];
           if (ctrl.signal.aborted) throw new DOMException('abort', 'AbortError');
           continue;
         }
@@ -1476,7 +1512,8 @@ class Chat {
 
   /** Herramientas de la conversación: las del tutor y, en el creador, las de los cursos. */
   private herramientas(): Herramienta[] {
-    return this.modo === 'creador' ? [...definiciones(), ...definicionesCreador()] : definiciones();
+    const base = [...definiciones(), ...(definicionesMaterial() as Herramienta[])];
+    return this.modo === 'creador' ? [...base, ...definicionesCreador()] : base;
   }
 
   /** Ejecuta una herramienta aquí mismo y devuelve su tool_result. */
@@ -1486,7 +1523,9 @@ class Chat {
     try {
       const entrada = corregirEntrada(this.herramientas().find((d) => d.name === u.name), u.input ?? {});
       this.imagenesHerramienta = null;
-      const salida = recortar(await this.herramienta(u.name, entrada), TOPE_HERRAMIENTA);
+      // con ventanas de contexto pequeñas, cada resultado ocupa como mucho un 15 % de lo que cabe
+      const tope = Math.min(TOPE_HERRAMIENTA, Math.max(4000, Math.round(this.limiteEntrada() * 0.15 * CARACTERES_POR_TOKEN)));
+      const salida = recortar(await this.herramienta(u.name, entrada), tope);
       if (vista) {
         vista.estado = 'ok';
         vista.salida = recortar(salida, TOPE_VISTA);
@@ -1506,6 +1545,14 @@ class Chat {
   }
 
   private async herramienta(nombre: string, a: Entrada): Promise<string> {
+    const material = await herramientaMaterial(nombre, a);
+    if (typeof material === 'string') return material;
+    if (material) {
+      // lo que el modelo ve (imágenes o el PDF) va después de los resultados de las herramientas
+      this.mediosModelo.push(...(material.medios as Bloque[]));
+      if (material.imagenes.length) this.imagenesHerramienta = material.imagenes;
+      return material.texto;
+    }
     const modulo = texto(a.module) ?? shell.module;
     switch (nombre) {
       case 'list_modules': {
@@ -1819,7 +1866,187 @@ class Chat {
   /** Instrucciones de sistema: las de la primera pregunta, fijas para toda la conversación. */
   private sistema(): string {
     this.sistemaFijo ??= marca(this.sistemaBase());
-    return this.sistemaFijo;
+    return this.sistemaFijo + (this.materialFijo ?? '');
+  }
+
+  /** Tokens de entrada que caben (ventana del modelo menos la respuesta y un margen). */
+  private limiteEntrada(): number {
+    const v = Math.max(8000, ajustes.contextoVentana || 200000);
+    return v - Math.min(MAX_TOKENS, Math.round(v * 0.25)) - 2000;
+  }
+
+  /** Al comenzar la conversación: el material de la carpeta del curso que cabe (hasta un 35 % de la ventana). */
+  private async prepararMaterial() {
+    if (this.materialFijo !== null) return;
+    if (!conocimiento.activa) {
+      this.materialFijo = '';
+      return;
+    }
+    await conocimiento.asegurar();
+    // hasta un 35 % de la ventana, y nunca más de la mitad de lo que queda tras las instrucciones
+    // y las herramientas (con ventanas pequeñas tiene que sobrar espacio para la conversación)
+    const v = Math.max(8000, ajustes.contextoVentana || 200000);
+    const tokens = Math.max(0, Math.min(v * 0.35, (this.limiteEntrada() - 9000) * 0.5));
+    this.materialFijo = conocimiento.bloque(Math.round(tokens * CARACTERES_POR_TOKEN));
+  }
+
+  // ------------------------------------------------------------ compactación
+
+  /** Tokens aproximados de un mensaje de la API. */
+  private tokensDe(m: MensajeApi): number {
+    let c = 0;
+    for (const b of m.content as any[]) {
+      if (b.type === 'text') c += String(b.text ?? '').length;
+      else if (b.type === 'image') c += 1600 * CARACTERES_POR_TOKEN;
+      else if (b.type === 'document') c += 3000 * CARACTERES_POR_TOKEN;
+      else if (b.type === 'tool_use') c += JSON.stringify(b.input ?? {}).length + 40;
+      else if (b.type === 'tool_result') c += typeof b.content === 'string' ? b.content.length : JSON.stringify(b.content ?? '').length;
+      else if (b.type === 'thinking') c += String(b.thinking ?? '').length;
+      else c += JSON.stringify(b).length;
+    }
+    return Math.round(c / CARACTERES_POR_TOKEN);
+  }
+
+  /** ¿Es un mensaje del usuario que escribió la persona (no solo resultados de herramientas)? */
+  private esPregunta(m: MensajeApi): boolean {
+    return m.role === 'user' && m.content.some((b) => b.type === 'text') && !m.content.some((b) => b.type === 'tool_result');
+  }
+
+  /**
+   * Como en Claude: cuando la conversación se acerca al límite del contexto, lo antiguo se
+   * resume y la conversación sigue con el resumen y los últimos mensajes completos. En
+   * pantalla se sigue viendo todo. `forzar`: el modelo ya dijo que no cabía.
+   */
+  private async compactarSiHaceFalta(msg: Mensaje, signal: AbortSignal, forzar = false): Promise<boolean> {
+    if (!ajustes.autocompactar && !forzar) return false;
+    const limite = this.limiteEntrada();
+    const sistema = Math.round(this.sistema().length / CARACTERES_POR_TOKEN) + 3000; // + herramientas
+    const tamanos = this.historial.map((m) => this.tokensDe(m));
+    const total = sistema + tamanos.reduce((a, b) => a + b, 0);
+    if (!forzar && total < limite * 0.9) return false;
+    // se conserva completo lo más reciente (hasta ~40 % de lo que queda) desde una pregunta de la
+    // persona; si ni la pregunta en curso cabe en eso, se resume todo lo anterior a ella
+    const conservar = Math.max(2000, (limite - sistema) * 0.4);
+    let corte = -1;
+    let cola = 0;
+    let ultimaPregunta = -1;
+    for (let k = this.historial.length - 1; k >= 1; k--) {
+      cola += tamanos[k];
+      const pregunta = this.esPregunta(this.historial[k]);
+      if (pregunta && ultimaPregunta < 0) ultimaPregunta = k;
+      if (cola > conservar) break;
+      if (pregunta) corte = k;
+    }
+    if (corte < 1) corte = ultimaPregunta;
+    if (corte < 1) {
+      // la pregunta en curso es toda la conversación (muchas herramientas seguidas): se acortan los
+      // resultados viejos de esta misma pregunta, sin tocar los de las últimas rondas
+      let quitado = false;
+      for (const m of this.historial.slice(0, -6))
+        for (const b of m.content as any[])
+          if (b.type === 'tool_result' && typeof b.content === 'string' && b.content.length > 2500) {
+            b.content = b.content.slice(0, 1500) + '\n[… rest omitted to save context; the important part was already used above]';
+            quitado = true;
+          }
+      if (quitado && !this.avisoRecorte) {
+        this.avisoRecorte = true;
+        msg.partes.push({ tipo: 'aviso', texto: t('Se acortaron resultados antiguos de las herramientas para que la conversación quepa en el contexto del modelo.') });
+      }
+      return quitado;
+    }
+    const viejo = this.historial.slice(0, corte);
+    const transcripcion = this.transcripcion(viejo, Math.round((limite - sistema) * 0.6 * CARACTERES_POR_TOKEN));
+    msg.partes.push({ tipo: 'aviso', texto: t('Compactando la conversación: se resume lo más antiguo para seguir con el contexto libre…') });
+    const aviso = msg.partes[msg.partes.length - 1] as { tipo: 'aviso'; texto: string };
+    let resumen: string;
+    try {
+      resumen = await this.resumirConversacion(transcripcion, signal);
+    } catch (e) {
+      if (esAbort(e) || signal.aborted) throw e;
+      // sin resumen: queda la transcripción recortada (mejor que perder la conversación)
+      resumen = transcripcion.slice(-Math.round(conservar * CARACTERES_POR_TOKEN * 0.5));
+    }
+    const resto = this.historial.slice(corte);
+    const primero = resto[0];
+    primero.content = [
+      {
+        type: 'text',
+        text: `<conversation_summary source="the app: summary of the earlier part of this conversation, compacted to save context">\n${resumen.trim()}\n</conversation_summary>`
+      },
+      ...primero.content
+    ];
+    this.historial = resto;
+    // los bloques de razonamiento quedan atados al historial anterior: fuera
+    this.quitarRazonamiento();
+    this.compactaciones++;
+    aviso.texto = t('La conversación se compactó: lo más antiguo quedó resumido para el asistente (en pantalla sigue todo).');
+    this.guardar();
+    return true;
+  }
+
+  /** La parte vieja de la conversación como texto, para resumirla. */
+  private transcripcion(h: MensajeApi[], tope: number): string {
+    const lineas: string[] = [];
+    for (const m of h) {
+      for (const b of m.content as any[]) {
+        if (b.type === 'text') {
+          const tx = String(b.text ?? '')
+            .replace(/<app_state[\s\S]*?<\/app_state>/g, '')
+            .trim();
+          if (tx) lineas.push(`${m.role === 'user' ? 'USER' : 'ASSISTANT'}: ${tx}`);
+        } else if (b.type === 'image') lineas.push('USER: [screenshot or image]');
+        else if (b.type === 'document') lineas.push('USER: [PDF document]');
+        else if (b.type === 'tool_use') lineas.push(`ASSISTANT called ${b.name}(${JSON.stringify(b.input ?? {}).slice(0, 400)})`);
+        else if (b.type === 'tool_result') {
+          const c = typeof b.content === 'string' ? b.content : JSON.stringify(b.content ?? '');
+          lineas.push(`TOOL RESULT: ${c.slice(0, 2500)}`);
+        }
+      }
+    }
+    const todo = lineas.join('\n\n');
+    return todo.length > tope ? '[…]\n' + todo.slice(-tope) : todo;
+  }
+
+  /** Pide al mismo modelo el resumen de la parte vieja (sin herramientas). */
+  private async resumirConversacion(transcripcion: string, signal: AbortSignal): Promise<string> {
+    const c = ajustes.conexion;
+    const instruccion =
+      'You compact a conversation between a user and Nativo, the AI assistant of an industrial-engineering app, so it can continue with less context. Write a dense summary in the language of the conversation that keeps everything needed to continue: what the user asked and wants, every exercise with its data and the final answers and numbers (exactly), decisions and conventions agreed (e.g. how the professor grades, which method to use), open questions and what was pending. Start with the list of the questions of the user in order (quoted word for word when short), then what was answered to each. Keep the order of events. Do not add anything that is not in the conversation.';
+    const pedido = `${instruccion}\n\n<conversation>\n${transcripcion}\n</conversation>\n\nWrite the summary now.`;
+    let texto = '';
+    if (c.p.tipo === 'anthropic') {
+      const res = await this.conectar(c, { model: c.modelo, max_tokens: 6000, stream: true, messages: [{ role: 'user', content: pedido }] }, signal);
+      if (!res.ok || !res.body) {
+        const e = await this.leerError(res);
+        throw errorHttp(res.status, e.tipo, e.mensaje, c);
+      }
+      for await (const datos of eventosSSE(res.body)) {
+        try {
+          const d = JSON.parse(datos);
+          if (d.type === 'content_block_delta' && d.delta?.type === 'text_delta') texto += d.delta.text;
+        } catch {
+          /* evento que no es JSON */
+        }
+      }
+    } else {
+      const res = await this.conectar(c, { model: c.modelo, stream: true, messages: [{ role: 'user', content: pedido }] }, signal);
+      if (!res.ok || !res.body) {
+        const e = await this.leerError(res);
+        throw errorHttp(res.status, e.tipo, e.mensaje, c);
+      }
+      for await (const datos of eventosSSE(res.body)) {
+        if (datos.trim() === '[DONE]') break;
+        try {
+          const d = JSON.parse(datos);
+          const dl = d.choices?.[0]?.delta?.content;
+          if (typeof dl === 'string') texto += dl;
+        } catch {
+          /* evento que no es JSON */
+        }
+      }
+    }
+    if (!texto.trim()) throw new ErrorChat(t('El modelo no devolvió el resumen.'));
+    return texto;
   }
 
   /** Lo que está abierto en la app ahora: va al comienzo de cada pregunta (cambia de una a otra). */
@@ -2046,8 +2273,8 @@ function errorHttp(status: number, tipo: string, detalle: string, c: Conexion): 
   if (status === 403 || tp === 'permission_error') return new ErrorChat(t('Tu clave de {0} no tiene permiso para usar este modelo.', quien) + d);
   if (status === 404 || tp === 'not_found_error' || tp === 'model_not_found')
     return new ErrorChat(t('El modelo «{0}» no está disponible en {1}. Elige otro modelo en Ajustes → Inteligencia artificial.', c.modelo, quien) + d);
-  if (status === 413 || tp === 'request_too_large' || /context length|context_length|too many tokens|maximum context/i.test(detalle))
-    return new ErrorChat(t('La conversación es demasiado larga para este modelo. Empieza una conversación nueva.'));
+  if (status === 413 || tp === 'request_too_large' || /context length|context_length|too many tokens|maximum context|prompt is too long|context window|exceeds? the (maximum|context)/i.test(detalle))
+    return Object.assign(new ErrorChat(t('La conversación es demasiado larga para este modelo. Empieza una conversación nueva o baja la ventana de contexto en Ajustes → Inteligencia artificial.')), { largo: true });
   if (status === 429 || tp === 'rate_limit_error') return new ErrorChat(t('{0} limitó las solicitudes por ahora. Espera un momento y vuelve a intentarlo.', quien) + d, false);
   if (status === 529 || status === 503 || tp === 'overloaded_error') return new ErrorChat(t('{0} está saturado en este momento. Inténtalo de nuevo en unos segundos.', quien), true);
   if (status >= 300 && status < 400)

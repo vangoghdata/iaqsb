@@ -431,6 +431,34 @@ fn entidades(s: &str) -> String {
     out
 }
 
+/// Texto de los diagramas SmartArt y las gráficas que usa la diapositiva `k` (vía sus relaciones).
+fn texto_vinculado(entradas: &[(String, Vec<u8>)], k: u32) -> String {
+    let rels = format!("ppt/slides/_rels/slide{k}.xml.rels");
+    let Some((_, r)) = entradas.iter().find(|(n, _)| *n == rels) else { return String::new() };
+    let r = String::from_utf8_lossy(r);
+    let mut out = String::new();
+    for rel in r.split("<Relationship ").skip(1) {
+        let attr = |a: &str| rel.split(&format!("{a}=\"")).nth(1).and_then(|x| x.split('"').next()).unwrap_or("").to_string();
+        let tipo = attr("Type");
+        let es_diagrama = tipo.ends_with("/diagramData");
+        let es_grafica = tipo.ends_with("/chart");
+        if !es_diagrama && !es_grafica {
+            continue;
+        }
+        let destino = format!("ppt/{}", attr("Target").trim_start_matches("../").trim_start_matches("/ppt/"));
+        let Some((_, d)) = entradas.iter().find(|(n, _)| *n == destino) else { continue };
+        let xml = String::from_utf8_lossy(d);
+        let t = if es_diagrama { texto_xml(&xml, "a:t", "a:p") } else { format!("{}{}", texto_xml(&xml, "a:t", "a:p"), texto_xml(&xml, "c:v", "c:pt")) };
+        let t = t.trim();
+        if !t.is_empty() {
+            out.push_str(if es_diagrama { "\n[Diagrama]\n" } else { "\n[Gráfica]\n" });
+            out.push_str(t);
+            out.push('\n');
+        }
+    }
+    out
+}
+
 /// Texto de una presentación (.pptx) o un documento de Word (.docx), en Markdown sencillo.
 pub fn texto_office(bytes: &[u8], max: usize) -> Result<Value> {
     if !iaqsb_core::zip::is_zip(bytes) {
@@ -445,7 +473,10 @@ pub fn texto_office(bytes: &[u8], max: usize) -> Result<Value> {
         let num = |pre: &str| n.strip_prefix(pre).and_then(|r| r.strip_suffix(".xml")).and_then(|x| x.parse::<u32>().ok());
         if let Some(k) = num("ppt/slides/slide") {
             tipo = "pptx";
-            diapositivas.push((k, texto_xml(&String::from_utf8_lossy(d), "a:t", "a:p"), None));
+            let mut t = texto_xml(&String::from_utf8_lossy(d), "a:t", "a:p");
+            // texto de los diagramas SmartArt y de las gráficas de la diapositiva (están en otras partes del archivo)
+            t.push_str(&texto_vinculado(&entradas, k));
+            diapositivas.push((k, t, None));
         } else if let Some(k) = num("ppt/notesSlides/notesSlide") {
             notas.insert(k, texto_xml(&String::from_utf8_lossy(d), "a:t", "a:p"));
         } else if n == "word/document.xml" {

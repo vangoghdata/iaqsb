@@ -11,6 +11,7 @@ pub use iaqsb_core as core;
 mod cadena;
 mod compare;
 mod contexto;
+pub mod conocimiento;
 pub mod solver_excel;
 pub mod cursos;
 mod excel;
@@ -933,7 +934,7 @@ pub fn call(op: &str, args: Value) -> Result<Value> {
         Ok(mut v) => {
             // los archivos y el BibTeX se devuelven tal cual
             match op {
-                "import_text" | "export_text" | "bibtex" | "render" | "digest" | "export_report" | "export_xlsx" | "echo_text" | "xlsx_text" | "office_text" | "course_format" | "course_context" | "excel_solver_book" | "draft_read" | "draft_pack" | "course_pack" => {}
+                "import_text" | "export_text" | "bibtex" | "render" | "digest" | "export_report" | "export_xlsx" | "echo_text" | "xlsx_text" | "office_text" | "course_format" | "course_context" | "excel_solver_book" | "draft_read" | "draft_pack" | "course_pack" | "knowledge_scan" | "knowledge_search" | "knowledge_read" | "knowledge_view" => {}
                 // en la lista de ejemplos, «name» es la clave del ejemplo: no se traduce
                 "examples" => {
                     for e in v.as_array_mut().into_iter().flatten() {
@@ -1022,6 +1023,11 @@ fn call_es(op: &str, args: Value, lang: Lang) -> Result<Value> {
             cursos::ESQUEMA_GUIA
         )})),
         "course_context" => Ok(contexto::contexto()),
+        // carpeta de conocimiento del asistente (diapositivas, PDF, Excel y notas de un curso)
+        "knowledge_scan" => conocimiento::scan(&args),
+        "knowledge_search" => conocimiento::search(&args),
+        "knowledge_read" => conocimiento::read(&args),
+        "knowledge_view" => conocimiento::view(&args),
         // el libro de Excel con el modelo de Solver cargado, y resolverlo con el Solver de Excel (Windows)
         "excel_solver_book" => solver_excel::op_libro(&module(), need("model")?, args.get("options").cloned().unwrap_or(Value::Null)),
         "excel_solver_run" => solver_excel::op_correr(&module(), need("model")?, args.get("options").cloned().unwrap_or(Value::Null)),

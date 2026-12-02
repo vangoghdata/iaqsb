@@ -15,3 +15,5 @@ thiserror.workspace = true
 iaqsb-core.workspace = true
 iaqsb-modules.workspace = true
 iaqsb-render.workspace = true
+# texto de los PDF de la carpeta de conocimiento del asistente
+pdf-extract = "0.9"

@@ -15,6 +15,7 @@
   import { motoresWeb } from '../../lib/motores_web.svelte';
   import Nativo from './Nativo.svelte';
   import { creador } from '../../lib/creador.svelte';
+  import { conocimiento } from '../../lib/conocimiento.svelte';
 
   let lista: HTMLElement | undefined = $state();
   let entrada: HTMLTextAreaElement | undefined = $state();
@@ -453,12 +454,30 @@
           </button>
         {/if}
       </div>
+      {#if conocimiento.activa}
+        <button class="legal material" title={t('Cambiar en Ajustes → Inteligencia artificial')} onclick={() => { ajustes.seccion = 'ia'; ajustes.abierta = true; }}>
+          <Icon name="libro" size={12} />{t('Con el material de «{0}»', conocimiento.nombre)}{chat.compactaciones ? ` · ${t('compactada {0} veces', chat.compactaciones)}` : ''}
+        </button>
+      {/if}
       <p class="legal">{t('La IA puede equivocarse: los números confiables son los que calcula el motor de IAQSB.')}</p>
     </footer>
   </aside>
 {/if}
 
 <style>
+  .legal.material {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    max-width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    margin: 6px auto 0;
+    font-family: inherit;
+  }
   .lista[hidden] {
     display: none !important;
   }

@@ -53,6 +53,12 @@ interface Datos {
   ninjaLetra: string;
   /** Opacidad de la letra de la burbuja del modo ninja (0.1 a 1). */
   ninjaLetraOpacidad: number;
+  /** Carpeta del curso: material que el asistente conoce (diapositivas, PDF, Excel, notas). '' = ninguna. */
+  conocimientoCarpeta: string;
+  /** Ventana de contexto del modelo (tokens): de ella salen cuánto material entra completo y cuándo se compacta. */
+  contextoVentana: number;
+  /** Compactar la conversación (resumir lo antiguo) cuando se acerca al límite del contexto. */
+  autocompactar: boolean;
   /** Autor, curso e institución para la portada de los informes. */
   autor: string;
   curso: string;
@@ -83,6 +89,9 @@ const DEF: Datos = {
   ninjaFondo: '',
   ninjaLetra: '',
   ninjaLetraOpacidad: 1,
+  conocimientoCarpeta: '',
+  contextoVentana: 200000,
+  autocompactar: true,
   autor: '',
   curso: '',
   institucion: ''
@@ -129,6 +138,9 @@ class Ajustes {
   ninjaFondo = $state(this.d.ninjaFondo ?? '');
   ninjaLetra = $state(this.d.ninjaLetra ?? '');
   ninjaLetraOpacidad = $state(this.d.ninjaLetraOpacidad ?? 1);
+  conocimientoCarpeta = $state(this.d.conocimientoCarpeta ?? '');
+  contextoVentana = $state(this.d.contextoVentana ?? 200000);
+  autocompactar = $state(this.d.autocompactar ?? true);
   autor = $state(this.d.autor);
   curso = $state(this.d.curso);
   institucion = $state(this.d.institucion);
@@ -162,6 +174,9 @@ class Ajustes {
       ninjaFondo: this.ninjaFondo,
       ninjaLetra: this.ninjaLetra,
       ninjaLetraOpacidad: this.ninjaLetraOpacidad,
+      conocimientoCarpeta: this.conocimientoCarpeta,
+      contextoVentana: this.contextoVentana,
+      autocompactar: this.autocompactar,
       autor: this.autor,
       curso: this.curso,
       institucion: this.institucion
