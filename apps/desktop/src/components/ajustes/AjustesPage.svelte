@@ -162,27 +162,33 @@
           {#if inTauri}
             <div class="grupo">
               <h4>{t('Modo burbuja')}</h4>
-              <p class="ayuda">{t('Nativo queda en la bandeja del sistema (junto al reloj): al cerrar la ventana no se sale. Con el atajo o con clic derecho en el ícono → «Capturar y preguntar», recortas una parte de la pantalla, el asistente la responde y la respuesta sale en una burbuja, sin sonido y sin abrir la ventana.')}</p>
+              <p class="ayuda">{t('Nativo queda en la bandeja del sistema (junto al reloj): al cerrar la ventana no se sale. Con los atajos (o con clic derecho en el ícono) tomas una captura de la pantalla completa o de una parte, el asistente la responde y la conversación sale en una burbuja, sin sonido y sin abrir la ventana. En la burbuja puedes seguir escribiendo; las capturas y las preguntas se suman a la misma conversación hasta que pides una nueva.')}</p>
               <label class="check"><input type="checkbox" bind:checked={ajustes.burbuja} onchange={aplicarBurbuja} />{t('Activar el modo burbuja')}</label>
               {#if ajustes.burbuja}
-                <label class="fila-b"><span>{t('Atajo de teclado')}</span><input class="campo" bind:value={ajustes.burbujaAtajo} onchange={aplicarBurbuja} placeholder="Alt+Shift+Q" /></label>
-                <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaNinja} onchange={aplicarBurbuja} />{t('Modo ninja: en vez de abrir la burbuja, queda una rayita diminuta en la esquina inferior derecha; se pone vertical cuando la respuesta está lista y al tocarla sale la burbuja, pequeña y transparente')}</label>
+                <div class="atajos">
+                  <label class="fila-b"><span>{t('Captura de la pantalla completa')}</span><input class="campo" bind:value={ajustes.atajoCompleta} onchange={aplicarBurbuja} placeholder="Alt+Shift+Q" /></label>
+                  <label class="fila-b"><span>{t('Captura recortada')}</span><input class="campo" bind:value={ajustes.atajoRecorte} onchange={aplicarBurbuja} placeholder="Alt+Shift+W" /></label>
+                  <label class="fila-b"><span>{t('Abrir o cerrar el chat de la burbuja')}</span><input class="campo" bind:value={ajustes.atajoChat} onchange={aplicarBurbuja} placeholder="Alt+Shift+Space" /></label>
+                  <label class="fila-b"><span>{t('Conversación nueva')}</span><input class="campo" bind:value={ajustes.atajoNueva} onchange={aplicarBurbuja} placeholder="Alt+Shift+R" /></label>
+                  <button class="btn ghost" onclick={() => { ajustes.atajoCompleta = 'Alt+Shift+Q'; ajustes.atajoRecorte = 'Alt+Shift+W'; ajustes.atajoChat = 'Alt+Shift+Space'; ajustes.atajoNueva = 'Alt+Shift+R'; void aplicarBurbuja(); }}>{t('Atajos de siempre')}</button>
+                </div>
+                <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaNinja} onchange={aplicarBurbuja} />{t('Modo ninja: en vez de la burbuja queda una rayita diminuta en la esquina inferior derecha, horizontal mientras el asistente piensa y vertical cuando respondió (así se queda hasta que vuelva a pensar). No se puede tocar: la burbuja, pequeña y transparente, se abre y se cierra con el atajo del chat')}</label>
                 {#if ajustes.burbujaNinja}
                   <div class="ninja-estilo">
                     <label class="fila-b"><span>{t('Transparencia de la burbuja')}</span><input type="range" min="5" max="100" step="5" value={Math.round((1 - ajustes.ninjaOpacidad) * 100)} oninput={(e) => { ajustes.ninjaOpacidad = 1 - Number(e.currentTarget.value) / 100; guardar(); }} /><span class="valor">{Math.round((1 - ajustes.ninjaOpacidad) * 100)} %</span></label>
                     <label class="fila-b"><span>{t('Color del fondo')}</span><input type="color" value={ajustes.ninjaFondo || '#ffffff'} oninput={(e) => { ajustes.ninjaFondo = e.currentTarget.value; guardar(); }} /></label>
                     <label class="fila-b"><span>{t('Color de la letra')}</span><input type="color" value={ajustes.ninjaLetra || '#1c1c1e'} oninput={(e) => { ajustes.ninjaLetra = e.currentTarget.value; guardar(); }} /></label>
-                    <button class="btn ghost" onclick={() => { ajustes.ninjaFondo = ''; ajustes.ninjaLetra = ''; ajustes.ninjaOpacidad = 0.72; guardar(); }}>{t('Usar los del tema')}</button>
-                    <div class="ninja-cuadros"><div class="ninja-muestra" style:background={`color-mix(in srgb, ${ajustes.ninjaFondo || 'var(--sheet)'} ${Math.round(ajustes.ninjaOpacidad * 100)}%, transparent)`} style:color={ajustes.ninjaLetra || 'var(--ink)'}>
+                    <label class="fila-b"><span>{t('Transparencia de la letra')}</span><input type="range" min="0" max="90" step="5" value={Math.round((1 - ajustes.ninjaLetraOpacidad) * 100)} oninput={(e) => { ajustes.ninjaLetraOpacidad = 1 - Number(e.currentTarget.value) / 100; guardar(); }} /><span class="valor">{Math.round((1 - ajustes.ninjaLetraOpacidad) * 100)} %</span></label>
+                    <button class="btn ghost" onclick={() => { ajustes.ninjaFondo = ''; ajustes.ninjaLetra = ''; ajustes.ninjaOpacidad = 0.72; ajustes.ninjaLetraOpacidad = 1; guardar(); }}>{t('Usar los del tema')}</button>
+                    <div class="ninja-cuadros"><div class="ninja-muestra" style:background={`color-mix(in srgb, ${ajustes.ninjaFondo || 'var(--sheet)'} ${Math.round(ajustes.ninjaOpacidad * 100)}%, transparent)`} style:color={`color-mix(in srgb, ${ajustes.ninjaLetra || 'var(--ink)'} ${Math.round(ajustes.ninjaLetraOpacidad * 100)}%, transparent)`}>
                       <strong>Nativo</strong>
                       <span>{t('Así se ve la respuesta en la burbuja.')}</span>
                     </div></div>
                   </div>
                 {/if}
-                <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaRegion} onchange={aplicarBurbuja} />{t('Recortar una parte de la pantalla (si no, se captura la pantalla completa)')}</label>
                 <label class="fila-b col"><span>{t('Qué se le pide al asistente con cada captura')}</span><textarea class="campo" rows="3" bind:value={ajustes.burbujaPrompt} onchange={() => guardar()} placeholder={instruccionBurbuja()}></textarea></label>
                 {#if errorBurbuja}<p class="ayuda mala">{errorBurbuja}</p>{/if}
-                <p class="ayuda">{t('Usa el modelo de IA conectado en «Inteligencia artificial». Cada captura queda como una conversación del asistente.')}</p>
+                <p class="ayuda">{t('Usa el modelo de IA conectado en «Inteligencia artificial». La conversación de la burbuja también queda en el historial del asistente («Abrir en Nativo» la muestra completa).')}</p>
               {/if}
             </div>
           {/if}
@@ -571,6 +577,16 @@
   .fila-b textarea {
     resize: vertical;
     font: inherit;
+  }
+  .atajos {
+    margin: 2px 0 6px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+  }
+  .atajos .fila-b > span:first-child {
+    min-width: 15em;
   }
   .ninja-estilo {
     margin: 4px 0 8px 26px;

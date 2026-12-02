@@ -1,26 +1,31 @@
 <script lang="ts">
   // Modo ninja: la marca diminuta de la esquina inferior derecha. Rayita horizontal
-  // mientras no hay respuesta nueva; vertical cuando el asistente terminó. Al tocarla
-  // sale la burbuja con la respuesta.
+  // mientras el asistente piensa (o todavía no hay respuesta); vertical cuando respondió,
+  // y así se queda hasta que vuelva a pensar. No se toca (deja pasar los clics): la
+  // burbuja se abre con el atajo del chat (por defecto Alt+Shift+Espacio).
   import { onMount } from 'svelte';
   import { invoke } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
+  import type { EstadoBurbuja } from '../lib/burbuja.svelte';
 
-  type Estado = { fase?: string; listo?: boolean; visto?: boolean };
-  let estado = $state<Estado>({});
-  const lista = $derived(!!estado.listo && !estado.visto);
+  let estado = $state<Partial<EstadoBurbuja>>({});
+  const lista = $derived.by(() => {
+    if (estado.ocupado) return false;
+    const u = estado.mensajes?.at(-1);
+    return !!estado.error || (u?.rol === 'asistente' && !!u.texto);
+  });
 
   onMount(() => {
     let quitar: (() => void) | undefined;
     void (async () => {
-      estado = (await invoke<Estado>('burbuja_estado')) ?? {};
-      quitar = await listen<Estado>('burbuja-texto', (e) => (estado = e.payload));
+      estado = (await invoke<Partial<EstadoBurbuja> | null>('burbuja_estado')) ?? {};
+      quitar = await listen<Partial<EstadoBurbuja>>('burbuja-texto', (e) => (estado = e.payload));
     })();
     return () => quitar?.();
   });
 </script>
 
-<button class="marca" class:lista aria-label="Nativo" onclick={() => invoke('burbuja_mostrar')}><span></span></button>
+<div class="marca" class:lista aria-hidden="true"><span></span></div>
 
 <style>
   :global(html),
@@ -36,12 +41,9 @@
     bottom: 0;
     width: 16px;
     height: 16px;
-    border: 0;
-    padding: 0;
-    background: transparent;
     display: grid;
     place-items: center;
-    cursor: pointer;
+    pointer-events: none;
   }
   span {
     display: block;

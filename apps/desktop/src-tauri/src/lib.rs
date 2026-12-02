@@ -184,12 +184,12 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        // modo burbuja: el atajo global toma una captura y se la pasa al asistente
+        // modo burbuja: los atajos globales (capturas, chat de la burbuja, conversación nueva)
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _atajo, ev| {
+                .with_handler(|app, atajo, ev| {
                     if ev.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
-                        burbuja::capturar(app);
+                        burbuja::atajo(app, atajo);
                     }
                 })
                 .build(),
@@ -237,13 +237,12 @@ pub fn run() {
             puentes::conversaciones_listar,
             puentes::conversaciones_carpeta,
             burbuja::burbuja_config,
-            burbuja::burbuja_respuesta,
+            burbuja::burbuja_chat,
             burbuja::burbuja_estado,
             burbuja::burbuja_cerrar,
-            burbuja::burbuja_tamano,
+            burbuja::burbuja_preguntar,
             burbuja::burbuja_abrir,
-            burbuja::burbuja_capturar,
-            burbuja::burbuja_mostrar
+            burbuja::burbuja_accion
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar IAQSB");

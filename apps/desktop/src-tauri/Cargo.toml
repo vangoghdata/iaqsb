@@ -1,7 +1,7 @@
 [package]
 name = "iaqsb-desktop"
 description = "IAQSB, aplicación de escritorio"
-version = "0.8.3"
+version = "0.9.0"
 edition = "2021"
 license = "MIT"
 authors = ["IA Nativa"]
@@ -48,3 +48,7 @@ opt-level = 3
 lto = "thin"
 codegen-units = 16
 strip = true
+
+[target.'cfg(windows)'.dependencies]
+# modo ninja: que la marca de la esquina nunca tome el foco y devolverlo al cerrar la burbuja
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

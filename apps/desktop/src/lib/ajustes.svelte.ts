@@ -38,10 +38,11 @@ interface Datos {
   excel: boolean;
   /** Modo burbuja: Nativo queda en la bandeja y responde capturas en una burbuja. */
   burbuja: boolean;
-  /** Atajo de teclado global para capturar y preguntar. */
-  burbujaAtajo: string;
-  /** Captura de una parte de la pantalla (si no, la pantalla completa). */
-  burbujaRegion: boolean;
+  /** Atajos globales del modo burbuja ('' = sin atajo): captura completa, captura recortada, abrir o cerrar el chat y conversación nueva. */
+  atajoCompleta: string;
+  atajoRecorte: string;
+  atajoChat: string;
+  atajoNueva: string;
   /** Lo que se le pide al asistente con cada captura (vacío = lo de siempre). */
   burbujaPrompt: string;
   /** Modo ninja: una marca diminuta en la esquina en vez de abrir la burbuja. */
@@ -50,6 +51,8 @@ interface Datos {
   ninjaOpacidad: number;
   ninjaFondo: string;
   ninjaLetra: string;
+  /** Opacidad de la letra de la burbuja del modo ninja (0.1 a 1). */
+  ninjaLetraOpacidad: number;
   /** Autor, curso e institución para la portada de los informes. */
   autor: string;
   curso: string;
@@ -70,13 +73,16 @@ const DEF: Datos = {
   nativo: true,
   excel: true,
   burbuja: false,
-  burbujaAtajo: 'Alt+Shift+Q',
-  burbujaRegion: true,
+  atajoCompleta: 'Alt+Shift+Q',
+  atajoRecorte: 'Alt+Shift+W',
+  atajoChat: 'Alt+Shift+Space',
+  atajoNueva: 'Alt+Shift+R',
   burbujaPrompt: '',
   burbujaNinja: false,
   ninjaOpacidad: 0.72,
   ninjaFondo: '',
   ninjaLetra: '',
+  ninjaLetraOpacidad: 1,
   autor: '',
   curso: '',
   institucion: ''
@@ -113,13 +119,16 @@ class Ajustes {
   nativo = $state(this.d.nativo);
   excel = $state(this.d.excel ?? true);
   burbuja = $state(this.d.burbuja ?? false);
-  burbujaAtajo = $state(this.d.burbujaAtajo ?? 'Alt+Shift+Q');
-  burbujaRegion = $state(this.d.burbujaRegion ?? true);
+  atajoCompleta = $state(this.d.atajoCompleta ?? DEF.atajoCompleta);
+  atajoRecorte = $state(this.d.atajoRecorte ?? DEF.atajoRecorte);
+  atajoChat = $state(this.d.atajoChat ?? DEF.atajoChat);
+  atajoNueva = $state(this.d.atajoNueva ?? DEF.atajoNueva);
   burbujaPrompt = $state(this.d.burbujaPrompt ?? '');
   burbujaNinja = $state(this.d.burbujaNinja ?? false);
   ninjaOpacidad = $state(this.d.ninjaOpacidad ?? 0.72);
   ninjaFondo = $state(this.d.ninjaFondo ?? '');
   ninjaLetra = $state(this.d.ninjaLetra ?? '');
+  ninjaLetraOpacidad = $state(this.d.ninjaLetraOpacidad ?? 1);
   autor = $state(this.d.autor);
   curso = $state(this.d.curso);
   institucion = $state(this.d.institucion);
@@ -143,13 +152,16 @@ class Ajustes {
       nativo: this.nativo,
       excel: this.excel,
       burbuja: this.burbuja,
-      burbujaAtajo: this.burbujaAtajo,
-      burbujaRegion: this.burbujaRegion,
+      atajoCompleta: this.atajoCompleta,
+      atajoRecorte: this.atajoRecorte,
+      atajoChat: this.atajoChat,
+      atajoNueva: this.atajoNueva,
       burbujaPrompt: this.burbujaPrompt,
       burbujaNinja: this.burbujaNinja,
       ninjaOpacidad: this.ninjaOpacidad,
       ninjaFondo: this.ninjaFondo,
       ninjaLetra: this.ninjaLetra,
+      ninjaLetraOpacidad: this.ninjaLetraOpacidad,
       autor: this.autor,
       curso: this.curso,
       institucion: this.institucion

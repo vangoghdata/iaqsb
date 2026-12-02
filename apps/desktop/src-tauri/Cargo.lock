@@ -2033,7 +2033,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-api"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "iaqsb-core",
  "iaqsb-formats",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-core"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -2062,7 +2062,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-desktop"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "futures-util",
  "iaqsb-api",
@@ -2075,11 +2075,12 @@ dependencies = [
  "tauri-plugin-global-shortcut",
  "tauri-plugin-opener",
  "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "iaqsb-formats"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "iaqsb-core",
  "iaqsb-lp",
@@ -2088,7 +2089,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-lp"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "iaqsb-core",
  "schemars 0.8.22",
@@ -2099,7 +2100,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-modules"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "anofox-forecast",
  "chrono",
@@ -2119,7 +2120,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-render"
-version = "0.8.3"
+version = "0.9.0"
 dependencies = [
  "color_quant",
  "iaqsb-core",
