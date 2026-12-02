@@ -7,7 +7,7 @@
   import Markdown from './chat/Markdown.svelte';
   import { t } from '../lib/i18n.svelte';
 
-  type Estado = { fase: 'pensando' | 'listo' | 'error'; texto: string; listo: boolean };
+  type Estado = { fase: 'pensando' | 'listo' | 'error'; texto: string; listo: boolean; ninja?: boolean };
   let estado = $state<Estado>({ fase: 'pensando', texto: '', listo: false });
   let caja: HTMLElement | undefined = $state();
   let copiado = $state(false);
@@ -45,7 +45,7 @@
   }
 </script>
 
-<div class="burbuja" bind:this={caja} data-tauri-drag-region>
+<div class="burbuja" class:ninja={estado.ninja} bind:this={caja} data-tauri-drag-region>
   <header data-tauri-drag-region>
     <img src="/nativo/explicando-0.webp" alt="" class="robot" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
     <span class="nombre" data-tauri-drag-region>Nativo</span>
@@ -90,6 +90,19 @@
     border-radius: 12px;
     font-size: 13px;
     line-height: 1.45;
+  }
+  /* modo ninja: más pequeña y transparente */
+  .burbuja.ninja {
+    background: color-mix(in srgb, var(--sheet, #fff) 72%, transparent);
+    border-color: color-mix(in srgb, var(--rule, #000) 40%, transparent);
+    font-size: 12px;
+  }
+  .burbuja.ninja header,
+  .burbuja.ninja footer {
+    border-color: transparent;
+  }
+  .burbuja.ninja .robot {
+    display: none;
   }
   header {
     display: flex;

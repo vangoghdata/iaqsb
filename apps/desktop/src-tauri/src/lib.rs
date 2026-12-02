@@ -206,7 +206,7 @@ pub fn run() {
                         api.prevent_close();
                         let _ = w.hide();
                     }
-                } else if w.label() == "burbuja" {
+                } else if w.label() == "burbuja" || w.label() == "indicador" {
                     api.prevent_close();
                     let _ = w.hide();
                 }
@@ -242,7 +242,8 @@ pub fn run() {
             burbuja::burbuja_cerrar,
             burbuja::burbuja_tamano,
             burbuja::burbuja_abrir,
-            burbuja::burbuja_capturar
+            burbuja::burbuja_capturar,
+            burbuja::burbuja_mostrar
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar IAQSB");

@@ -3,6 +3,11 @@
 //! de la pantalla o la pantalla completa), el asistente la responde en la ventana
 //! principal (aunque esté oculta) y la respuesta sale en una burbuja pequeña,
 //! sin sonido y sin abrir la ventana de Nativo.
+//!
+//! Modo ninja: en vez de abrir la burbuja, queda una marca diminuta en la esquina
+//! inferior derecha (ventana `indicador`): una rayita horizontal mientras no hay
+//! respuesta nueva y vertical cuando el asistente terminó. Al tocarla sale la
+//! burbuja, pequeña y transparente.
 
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -20,8 +25,74 @@ pub struct Burbuja {
     region: AtomicBool,
     capturando: AtomicBool,
     atajo: Mutex<Option<Shortcut>>,
+    /// Modo ninja: la marca de la esquina en vez de la burbuja.
+    ninja: AtomicBool,
     /// Lo último que se mostró en la burbuja (la ventana lo pide al abrir).
     estado: Mutex<Value>,
+}
+
+/// Área útil del monitor principal (sin la barra de tareas), en unidades lógicas: (x, y, ancho, alto).
+fn area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
+    let m = app.primary_monitor().ok()??;
+    let esc = m.scale_factor();
+    let a = m.work_area();
+    Some((a.position.x as f64 / esc, a.position.y as f64 / esc, a.size.width as f64 / esc, a.size.height as f64 / esc))
+}
+
+fn esquina(app: &AppHandle, ancho: f64, alto: f64, margen: f64) -> (f64, f64) {
+    match area(app) {
+        Some((x, y, w, h)) => ((x + w - ancho - margen).max(0.0), (y + h - alto - margen).max(0.0)),
+        None => (0.0, 0.0),
+    }
+}
+
+/// La marca del modo ninja: una ventana diminuta en la esquina inferior derecha.
+fn indicador(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
+    if let Some(w) = app.get_webview_window("indicador") {
+        return Ok(w);
+    }
+    let lado = 16.0;
+    let (x, y) = esquina(app, lado, lado, 2.0);
+    WebviewWindowBuilder::new(app, "indicador", WebviewUrl::App("index.html".into()))
+        .title("Nativo")
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .focused(false)
+        .visible(false)
+        .inner_size(lado, lado)
+        .position(x, y)
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+fn mostrar_indicador(app: &AppHandle) {
+    // las ventanas se crean fuera del hilo de los comandos (en Windows, crearlas ahí no las muestra)
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if let Ok(w) = indicador(&app) {
+            let lado = 16.0;
+            let _ = w.set_size(LogicalSize::new(lado, lado));
+            // Windows puede imponer un tamaño mínimo: la marca va en la esquina inferior
+            // izquierda de la ventana y lo que sobra queda fuera de la pantalla, a la derecha
+            let esc = w.scale_factor().unwrap_or(1.0);
+            let alto = w.outer_size().map(|s| s.height as f64 / esc).unwrap_or(lado);
+            if let Some((ax, ay, aw, ah)) = area(&app) {
+                let x = ax + aw - lado - 2.0;
+                let y = ay + ah - alto - 2.0;
+                let _ = w.set_position(LogicalPosition::new(x, y));
+            }
+            let _ = w.show();
+            let _ = w.set_always_on_top(true);
+        }
+    });
+}
+
+fn es_ninja(app: &AppHandle) -> bool {
+    app.try_state::<Burbuja>().map(|b| b.activa.load(Ordering::SeqCst) && b.ninja.load(Ordering::SeqCst)).unwrap_or(false)
 }
 
 /// La burbuja: ventana pequeña, sin bordes y encima de todo, junto al reloj.
@@ -30,44 +101,42 @@ fn ventana(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
         return Ok(w);
     }
     let (ancho, alto) = (360.0, 240.0);
-    let mut b = WebviewWindowBuilder::new(app, "burbuja", WebviewUrl::App("index.html".into()))
+    let b = WebviewWindowBuilder::new(app, "burbuja", WebviewUrl::App("index.html".into()))
         .title("Nativo")
         .decorations(false)
+        .transparent(true)
+        .shadow(false)
         .always_on_top(true)
         .skip_taskbar(true)
         .resizable(false)
         .focused(false)
         .visible(false)
         .inner_size(ancho, alto);
-    if let Ok(Some(m)) = app.primary_monitor() {
-        let esc = m.scale_factor();
-        let (w, h) = (m.size().width as f64 / esc, m.size().height as f64 / esc);
-        b = b.position((w - ancho - 16.0).max(0.0), (h - alto - 64.0).max(0.0));
-    }
-    b.build().map_err(|e| e.to_string())
+    let (x, y) = esquina(app, ancho, alto, 12.0);
+    b.position(x, y).build().map_err(|e| e.to_string())
 }
 
 fn mostrar_burbuja(app: &AppHandle) {
     if let Ok(w) = ventana(app) {
         let _ = w.show();
         let _ = w.set_always_on_top(true);
-        // junto al reloj del monitor principal (por si cambió la pantalla)
-        if let Ok(Some(m)) = app.primary_monitor() {
-            let esc = m.scale_factor();
-            if let Ok(sz) = w.outer_size() {
-                let (ww, hh) = (sz.width as f64 / esc, sz.height as f64 / esc);
-                let (mw, mh) = (m.size().width as f64 / esc, m.size().height as f64 / esc);
-                let _ = w.set_position(LogicalPosition::new((mw - ww - 16.0).max(0.0), (mh - hh - 64.0).max(0.0)));
-            }
+        // en la esquina del área útil (encima de la marca en el modo ninja)
+        let esc = w.scale_factor().unwrap_or(1.0);
+        if let Ok(sz) = w.outer_size() {
+            let (ww, hh) = (sz.width as f64 / esc, sz.height as f64 / esc);
+            let (x, y) = esquina(app, ww, hh, if es_ninja(app) { 22.0 } else { 12.0 });
+            let _ = w.set_position(LogicalPosition::new(x, y));
         }
     }
 }
 
-fn poner_estado(app: &AppHandle, v: Value) {
+fn poner_estado(app: &AppHandle, mut v: Value) {
+    v["ninja"] = json!(es_ninja(app));
     if let Some(b) = app.try_state::<Burbuja>() {
         *b.estado.lock().unwrap() = v.clone();
     }
-    let _ = app.emit_to("burbuja", "burbuja-texto", v);
+    let _ = app.emit_to("burbuja", "burbuja-texto", v.clone());
+    let _ = app.emit_to("indicador", "burbuja-texto", v);
 }
 
 /// Toma la captura y se la pasa al asistente (en la ventana principal).
@@ -79,9 +148,11 @@ pub fn capturar(app: &AppHandle) {
     let region = st.region.load(Ordering::SeqCst);
     let app = app.clone();
     std::thread::spawn(move || {
-        // la burbuja no debe salir en la captura
-        if let Some(w) = app.get_webview_window("burbuja") {
-            let _ = w.hide();
+        // la burbuja y la marca no deben salir en la captura
+        for l in ["burbuja", "indicador"] {
+            if let Some(w) = app.get_webview_window(l) {
+                let _ = w.hide();
+            }
         }
         let r = captura(region);
         if let Some(st) = app.try_state::<Burbuja>() {
@@ -89,14 +160,27 @@ pub fn capturar(app: &AppHandle) {
         }
         match r {
             Ok(Some(png)) => {
-                poner_estado(&app, json!({"fase": "pensando", "texto": "", "listo": false}));
-                mostrar_burbuja(&app);
+                poner_estado(&app, json!({"fase": "pensando", "texto": "", "listo": false, "visto": false}));
+                if es_ninja(&app) {
+                    mostrar_indicador(&app);
+                } else {
+                    mostrar_burbuja(&app);
+                }
                 let _ = app.emit_to("main", "burbuja-captura", json!({"png": png}));
             }
-            Ok(None) => {} // la persona canceló el recorte
+            Ok(None) => {
+                // la persona canceló el recorte
+                if es_ninja(&app) {
+                    mostrar_indicador(&app);
+                }
+            }
             Err(e) => {
-                poner_estado(&app, json!({"fase": "error", "texto": e, "listo": true}));
-                mostrar_burbuja(&app);
+                poner_estado(&app, json!({"fase": "error", "texto": e, "listo": true, "visto": false}));
+                if es_ninja(&app) {
+                    mostrar_indicador(&app);
+                } else {
+                    mostrar_burbuja(&app);
+                }
             }
         }
     });
@@ -255,10 +339,16 @@ fn bandeja(app: &AppHandle) -> Result<(), String> {
 
 /// Prende o apaga el modo burbuja y registra el atajo. Devuelve el atajo que quedó.
 #[tauri::command]
-pub fn burbuja_config(app: AppHandle, activa: bool, atajo: String, region: bool) -> Result<String, String> {
+pub fn burbuja_config(app: AppHandle, activa: bool, atajo: String, region: bool, ninja: Option<bool>) -> Result<String, String> {
     let st = app.state::<Burbuja>();
     st.activa.store(activa, Ordering::SeqCst);
     st.region.store(region, Ordering::SeqCst);
+    st.ninja.store(ninja.unwrap_or(false), Ordering::SeqCst);
+    if activa && ninja.unwrap_or(false) {
+        mostrar_indicador(&app);
+    } else if let Some(w) = app.get_webview_window("indicador") {
+        let _ = w.hide();
+    }
     let gs = app.global_shortcut();
     if let Some(prev) = st.atajo.lock().unwrap().take() {
         let _ = gs.unregister(prev);
@@ -286,7 +376,7 @@ pub fn burbuja_config(app: AppHandle, activa: bool, atajo: String, region: bool)
 pub fn burbuja_respuesta(app: AppHandle, texto: String, listo: bool, error: Option<String>) {
     let v = match error {
         Some(e) => json!({"fase": "error", "texto": e, "listo": true}),
-        None => json!({"fase": if listo { "listo" } else { "pensando" }, "texto": texto, "listo": listo}),
+        None => json!({"fase": if listo { "listo" } else { "pensando" }, "texto": texto, "listo": listo, "visto": false}),
     };
     poner_estado(&app, v);
 }
@@ -323,4 +413,26 @@ pub fn burbuja_abrir(app: AppHandle) {
 #[tauri::command]
 pub fn burbuja_capturar(app: AppHandle) {
     capturar(&app);
+}
+
+/// Toque en la marca del modo ninja: sale la burbuja con la respuesta (y la marca vuelve a horizontal).
+#[tauri::command]
+pub fn burbuja_mostrar(app: AppHandle) {
+    let v = {
+        let st = app.state::<Burbuja>();
+        let mut e = st.estado.lock().unwrap();
+        if e.is_null() {
+            *e = json!({"fase": "listo", "texto": "", "listo": true});
+        }
+        e["visto"] = json!(true);
+        e.clone()
+    };
+    poner_estado(&app, v);
+    let visible = app.get_webview_window("burbuja").and_then(|w| w.is_visible().ok()).unwrap_or(false);
+    if visible {
+        burbuja_cerrar(app);
+    } else {
+        // fuera del hilo de los comandos: en Windows, una ventana creada ahí no se muestra
+        std::thread::spawn(move || mostrar_burbuja(&app));
+    }
 }

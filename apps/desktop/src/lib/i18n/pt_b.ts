@@ -1102,4 +1102,5 @@ export const ptb: Record<string, string> = {
   "Recortar una parte de la pantalla (si no, se captura la pantalla completa)": "Recortar uma parte da tela (se não, captura a tela inteira)",
   "Qué se le pide al asistente con cada captura": "O que se pede ao assistente em cada captura",
   "Usa el modelo de IA conectado en «Inteligencia artificial». Cada captura queda como una conversación del asistente.": "Usa o modelo de IA conectado em «Inteligência artificial». Cada captura fica como uma conversa do assistente.",
+  "Modo ninja: en vez de abrir la burbuja, queda una rayita diminuta en la esquina inferior derecha; se pone vertical cuando la respuesta está lista y al tocarla sale la burbuja, pequeña y transparente": "Modo ninja: em vez de abrir a bolha, fica uma linha minúscula no canto inferior direito; ela fica vertical quando a resposta está pronta e ao tocá-la aparece a bolha, pequena e transparente",
 };

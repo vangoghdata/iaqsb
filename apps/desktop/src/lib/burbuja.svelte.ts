@@ -45,7 +45,7 @@ let invocar: ((cmd: string, args?: Record<string, unknown>) => Promise<unknown>)
 export async function configurarBurbuja(): Promise<string | null> {
   if (!inTauri || !invocar) return null;
   try {
-    await invocar('burbuja_config', { activa: ajustes.burbuja, atajo: ajustes.burbujaAtajo || '', region: ajustes.burbujaRegion });
+    await invocar('burbuja_config', { activa: ajustes.burbuja, atajo: ajustes.burbujaAtajo || '', region: ajustes.burbujaRegion, ninja: ajustes.burbujaNinja });
     return null;
   } catch (e) {
     return String(e);

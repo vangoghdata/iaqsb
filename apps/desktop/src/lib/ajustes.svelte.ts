@@ -44,6 +44,8 @@ interface Datos {
   burbujaRegion: boolean;
   /** Lo que se le pide al asistente con cada captura (vacío = lo de siempre). */
   burbujaPrompt: string;
+  /** Modo ninja: una marca diminuta en la esquina en vez de abrir la burbuja. */
+  burbujaNinja: boolean;
   /** Autor, curso e institución para la portada de los informes. */
   autor: string;
   curso: string;
@@ -67,6 +69,7 @@ const DEF: Datos = {
   burbujaAtajo: 'Alt+Shift+Q',
   burbujaRegion: true,
   burbujaPrompt: '',
+  burbujaNinja: false,
   autor: '',
   curso: '',
   institucion: ''
@@ -106,6 +109,7 @@ class Ajustes {
   burbujaAtajo = $state(this.d.burbujaAtajo ?? 'Alt+Shift+Q');
   burbujaRegion = $state(this.d.burbujaRegion ?? true);
   burbujaPrompt = $state(this.d.burbujaPrompt ?? '');
+  burbujaNinja = $state(this.d.burbujaNinja ?? false);
   autor = $state(this.d.autor);
   curso = $state(this.d.curso);
   institucion = $state(this.d.institucion);
@@ -132,6 +136,7 @@ class Ajustes {
       burbujaAtajo: this.burbujaAtajo,
       burbujaRegion: this.burbujaRegion,
       burbujaPrompt: this.burbujaPrompt,
+      burbujaNinja: this.burbujaNinja,
       autor: this.autor,
       curso: this.curso,
       institucion: this.institucion

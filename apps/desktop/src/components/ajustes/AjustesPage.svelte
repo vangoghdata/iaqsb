@@ -166,6 +166,7 @@
               <label class="check"><input type="checkbox" bind:checked={ajustes.burbuja} onchange={aplicarBurbuja} />{t('Activar el modo burbuja')}</label>
               {#if ajustes.burbuja}
                 <label class="fila-b"><span>{t('Atajo de teclado')}</span><input class="campo" bind:value={ajustes.burbujaAtajo} onchange={aplicarBurbuja} placeholder="Alt+Shift+Q" /></label>
+                <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaNinja} onchange={aplicarBurbuja} />{t('Modo ninja: en vez de abrir la burbuja, queda una rayita diminuta en la esquina inferior derecha; se pone vertical cuando la respuesta está lista y al tocarla sale la burbuja, pequeña y transparente')}</label>
                 <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaRegion} onchange={aplicarBurbuja} />{t('Recortar una parte de la pantalla (si no, se captura la pantalla completa)')}</label>
                 <label class="fila-b col"><span>{t('Qué se le pide al asistente con cada captura')}</span><textarea class="campo" rows="3" bind:value={ajustes.burbujaPrompt} onchange={() => guardar()} placeholder={instruccionBurbuja()}></textarea></label>
                 {#if errorBurbuja}<p class="ayuda mala">{errorBurbuja}</p>{/if}
