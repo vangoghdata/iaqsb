@@ -167,6 +167,18 @@
               {#if ajustes.burbuja}
                 <label class="fila-b"><span>{t('Atajo de teclado')}</span><input class="campo" bind:value={ajustes.burbujaAtajo} onchange={aplicarBurbuja} placeholder="Alt+Shift+Q" /></label>
                 <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaNinja} onchange={aplicarBurbuja} />{t('Modo ninja: en vez de abrir la burbuja, queda una rayita diminuta en la esquina inferior derecha; se pone vertical cuando la respuesta está lista y al tocarla sale la burbuja, pequeña y transparente')}</label>
+                {#if ajustes.burbujaNinja}
+                  <div class="ninja-estilo">
+                    <label class="fila-b"><span>{t('Transparencia de la burbuja')}</span><input type="range" min="5" max="100" step="5" value={Math.round((1 - ajustes.ninjaOpacidad) * 100)} oninput={(e) => { ajustes.ninjaOpacidad = 1 - Number(e.currentTarget.value) / 100; guardar(); }} /><span class="valor">{Math.round((1 - ajustes.ninjaOpacidad) * 100)} %</span></label>
+                    <label class="fila-b"><span>{t('Color del fondo')}</span><input type="color" value={ajustes.ninjaFondo || '#ffffff'} oninput={(e) => { ajustes.ninjaFondo = e.currentTarget.value; guardar(); }} /></label>
+                    <label class="fila-b"><span>{t('Color de la letra')}</span><input type="color" value={ajustes.ninjaLetra || '#1c1c1e'} oninput={(e) => { ajustes.ninjaLetra = e.currentTarget.value; guardar(); }} /></label>
+                    <button class="btn ghost" onclick={() => { ajustes.ninjaFondo = ''; ajustes.ninjaLetra = ''; ajustes.ninjaOpacidad = 0.72; guardar(); }}>{t('Usar los del tema')}</button>
+                    <div class="ninja-cuadros"><div class="ninja-muestra" style:background={`color-mix(in srgb, ${ajustes.ninjaFondo || 'var(--sheet)'} ${Math.round(ajustes.ninjaOpacidad * 100)}%, transparent)`} style:color={ajustes.ninjaLetra || 'var(--ink)'}>
+                      <strong>Nativo</strong>
+                      <span>{t('Así se ve la respuesta en la burbuja.')}</span>
+                    </div></div>
+                  </div>
+                {/if}
                 <label class="check"><input type="checkbox" bind:checked={ajustes.burbujaRegion} onchange={aplicarBurbuja} />{t('Recortar una parte de la pantalla (si no, se captura la pantalla completa)')}</label>
                 <label class="fila-b col"><span>{t('Qué se le pide al asistente con cada captura')}</span><textarea class="campo" rows="3" bind:value={ajustes.burbujaPrompt} onchange={() => guardar()} placeholder={instruccionBurbuja()}></textarea></label>
                 {#if errorBurbuja}<p class="ayuda mala">{errorBurbuja}</p>{/if}
@@ -559,6 +571,46 @@
   .fila-b textarea {
     resize: vertical;
     font: inherit;
+  }
+  .ninja-estilo {
+    margin: 4px 0 8px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+  }
+  .ninja-estilo .valor {
+    min-width: 3.5em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ninja-estilo input[type='color'] {
+    width: 38px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: none;
+  }
+  .ninja-muestra {
+    margin-top: 6px;
+    width: 300px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--rule-soft);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* cuadros detrás de la muestra para que se note la transparencia */
+  .ninja-cuadros {
+    margin-top: 6px;
+    padding: 10px;
+    border-radius: 14px;
+    background: repeating-conic-gradient(rgba(127, 127, 127, 0.35) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+  }
+  .ninja-cuadros .ninja-muestra {
+    margin-top: 0;
   }
   .ayuda.mala {
     color: var(--bad);

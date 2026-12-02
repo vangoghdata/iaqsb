@@ -12,6 +12,19 @@
   let caja: HTMLElement | undefined = $state();
   let copiado = $state(false);
 
+  // colores y transparencia del modo ninja (Ajustes → Modo burbuja), leídos de los ajustes guardados
+  type Estilo = { op: number; fondo: string; letra: string };
+  let estilo = $state<Estilo>(leerEstilo());
+  function leerEstilo(): Estilo {
+    try {
+      const v = JSON.parse(localStorage.getItem('iaqsb.ajustes') ?? '{}') ?? {};
+      return { op: typeof v.ninjaOpacidad === 'number' ? Math.min(0.95, Math.max(0, v.ninjaOpacidad)) : 0.72, fondo: v.ninjaFondo || '', letra: v.ninjaLetra || '' };
+    } catch {
+      return { op: 0.72, fondo: '', letra: '' };
+    }
+  }
+  const fondoNinja = $derived(`color-mix(in srgb, ${estilo.fondo || 'var(--sheet, #fff)'} ${Math.round(estilo.op * 100)}%, transparent)`);
+
   // tamaño fijo: la respuesta larga se desplaza dentro de la burbuja (no la agranda)
   let cuerpo: HTMLElement | undefined = $state();
   async function ajustarAlto() {
@@ -27,14 +40,20 @@
       void ajustarAlto();
       quitar = await listen<Estado>('burbuja-texto', (e) => {
         estado = e.payload;
+        estilo = leerEstilo();
         void ajustarAlto();
       });
     })();
     const tecla = (e: KeyboardEvent) => e.key === 'Escape' && void invoke('burbuja_cerrar');
     window.addEventListener('keydown', tecla);
+    const cambio = () => (estilo = leerEstilo());
+    window.addEventListener('storage', cambio);
+    window.addEventListener('focus', cambio);
     return () => {
       quitar?.();
       window.removeEventListener('keydown', tecla);
+      window.removeEventListener('storage', cambio);
+      window.removeEventListener('focus', cambio);
     };
   });
 
@@ -45,7 +64,14 @@
   }
 </script>
 
-<div class="burbuja" class:ninja={estado.ninja} bind:this={caja} data-tauri-drag-region>
+<div
+  class="burbuja"
+  class:ninja={estado.ninja}
+  style:background={estado.ninja ? fondoNinja : undefined}
+  style:color={estado.ninja && estilo.letra ? estilo.letra : undefined}
+  bind:this={caja}
+  data-tauri-drag-region
+>
   <header data-tauri-drag-region>
     <img src="/nativo/explicando-0.webp" alt="" class="robot" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
     <span class="nombre" data-tauri-drag-region>Nativo</span>
@@ -93,7 +119,6 @@
   }
   /* modo ninja: más pequeña y transparente */
   .burbuja.ninja {
-    background: color-mix(in srgb, var(--sheet, #fff) 72%, transparent);
     border-color: color-mix(in srgb, var(--rule, #000) 40%, transparent);
     font-size: 12px;
   }
@@ -103,6 +128,13 @@
   }
   .burbuja.ninja .robot {
     display: none;
+  }
+  /* la letra elegida también en la respuesta y los botones */
+  .burbuja.ninja :global(*) {
+    color: inherit;
+  }
+  .burbuja.ninja footer button {
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
   }
   header {
     display: flex;

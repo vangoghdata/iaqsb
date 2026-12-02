@@ -46,6 +46,10 @@ interface Datos {
   burbujaPrompt: string;
   /** Modo ninja: una marca diminuta en la esquina en vez de abrir la burbuja. */
   burbujaNinja: boolean;
+  /** Burbuja del modo ninja: opacidad del fondo (0 a 0.95, es decir, transparencia del 5 al 100 %), color del fondo y de la letra ('' = los del tema). */
+  ninjaOpacidad: number;
+  ninjaFondo: string;
+  ninjaLetra: string;
   /** Autor, curso e institución para la portada de los informes. */
   autor: string;
   curso: string;
@@ -70,6 +74,9 @@ const DEF: Datos = {
   burbujaRegion: true,
   burbujaPrompt: '',
   burbujaNinja: false,
+  ninjaOpacidad: 0.72,
+  ninjaFondo: '',
+  ninjaLetra: '',
   autor: '',
   curso: '',
   institucion: ''
@@ -110,6 +117,9 @@ class Ajustes {
   burbujaRegion = $state(this.d.burbujaRegion ?? true);
   burbujaPrompt = $state(this.d.burbujaPrompt ?? '');
   burbujaNinja = $state(this.d.burbujaNinja ?? false);
+  ninjaOpacidad = $state(this.d.ninjaOpacidad ?? 0.72);
+  ninjaFondo = $state(this.d.ninjaFondo ?? '');
+  ninjaLetra = $state(this.d.ninjaLetra ?? '');
   autor = $state(this.d.autor);
   curso = $state(this.d.curso);
   institucion = $state(this.d.institucion);
@@ -137,6 +147,9 @@ class Ajustes {
       burbujaRegion: this.burbujaRegion,
       burbujaPrompt: this.burbujaPrompt,
       burbujaNinja: this.burbujaNinja,
+      ninjaOpacidad: this.ninjaOpacidad,
+      ninjaFondo: this.ninjaFondo,
+      ninjaLetra: this.ninjaLetra,
       autor: this.autor,
       curso: this.curso,
       institucion: this.institucion

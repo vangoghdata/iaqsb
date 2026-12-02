@@ -1043,7 +1043,7 @@ dependencies = [
 
 [[package]]
 name = "dlopen2"
-version = "0.8.2"
+version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5e2c5bd4158e66d1e215c49b837e11d62f3267b30c92f1d171c4d3105e3dc4d4"
 dependencies = [
@@ -2033,7 +2033,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-api"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "iaqsb-core",
  "iaqsb-formats",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-core"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -2062,7 +2062,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-desktop"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "futures-util",
  "iaqsb-api",
@@ -2079,7 +2079,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-formats"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "iaqsb-core",
  "iaqsb-lp",
@@ -2088,7 +2088,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-lp"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "iaqsb-core",
  "schemars 0.8.22",
@@ -2099,7 +2099,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-modules"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "anofox-forecast",
  "chrono",
@@ -2119,7 +2119,7 @@ dependencies = [
 
 [[package]]
 name = "iaqsb-render"
-version = "0.8.1"
+version = "0.8.3"
 dependencies = [
  "color_quant",
  "iaqsb-core",
@@ -5302,7 +5302,7 @@ dependencies = [
 
 [[package]]
 name = "toml"
-version = "0.8.2"
+version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "185d8ab0dfbb35cf1399a6344d8484209c088f75f8f68230da55d48d95d43e3d"
 dependencies = [

@@ -52,7 +52,7 @@ Lee primero `LEEME.md`, que es la fuente de verdad sobre funciones, comandos y e
   - En Rust se escriben en español y los traducen los catálogos del núcleo. Para encontrar los textos nuevos: `python3 tools/i18n_extraer.py`, compararlo con `en.json` y `pt.json`, y traducir lo que falte.
 - Todo método o ejemplo nuevo lleva su fuente, y sus pruebas comparan contra valores publicados o contra otra implementación independiente.
 
-## Estado (diciembre de 2026, versión 0.8.2)
+## Estado (diciembre de 2026, versión 0.8.3)
 
 Ya está hecho:
 - Ajustes (Ctrl+,), con cambio de idioma que no bloquea la app.
@@ -71,10 +71,12 @@ Pendiente:
 - Probar el asistente con claves reales de varios proveedores. Hasta ahora solo se probó contra servidores simulados.
 - Publicar el repositorio y poner su dirección en `CITATION.cff` y en `CONTRIBUTING.md` (hoy no hay ninguna).
 - Decidir si se adopta un formato de código.
-- Repositorio publicado en https://github.com/vangoghdata/iaqsb (cuenta de GitHub de Luis: vangoghdata). Los instaladores de Windows, macOS y Linux los genera `.github/workflows/instaladores.yml` al subir una etiqueta `v*`. La versión 0.8.2 está publicada (https://github.com/vangoghdata/iaqsb/releases/tag/v0.8.2, la más reciente) con los seis instaladores: Windows, macOS chip Apple (macos-15) e Intel (macos-15-intel), .deb, .rpm y AppImage. Para una versión nueva: subir la versión en Cargo.toml, package.json y tauri.conf.json, crear la etiqueta y publicar el borrador. Opcional: certificado de Apple Developer para firmar y notarizar en macOS.
+- Repositorio publicado en https://github.com/vangoghdata/iaqsb (cuenta de GitHub de Luis: vangoghdata). Los instaladores de Windows, macOS y Linux los genera `.github/workflows/instaladores.yml` al subir una etiqueta `v*`. La versión 0.8.3 está publicada (https://github.com/vangoghdata/iaqsb/releases/tag/v0.8.3, la más reciente) con los seis instaladores: Windows, macOS chip Apple (macos-15) e Intel (macos-15-intel), .deb, .rpm y AppImage. Para una versión nueva: subir la versión en Cargo.toml, package.json y tauri.conf.json, crear la etiqueta y publicar el borrador. Opcional: certificado de Apple Developer para firmar y notarizar en macOS.
 - Probar los adjuntos del asistente con proveedores reales (imágenes y PDF): se probaron con un servidor simulado compatible con OpenAI.
 - Cadena jerárquica (ap → pmp → mrp → crp) completa en el núcleo; faltan botones en la interfaz para pasar de un nivel a otro (hoy se hace con `link` desde la IA, la CLI o el MCP).
 - Programa Jantero del profesor (`C:\jantero`, Visual FoxPro): pronósticos (promedios móviles, suavización simple y doble, Holt, Winters, correlograma), EOQ, vendedor de periódicos, planeación agregada (nivelación, persecución, óptimo), programa maestro (básico y ATO), MRP y secuenciación. IAQSB ya cubre todo salvo el correlograma. Luis no dio acceso de pantalla a Jantero; se compara con sus Excel.
+
+Hecho el 2 de diciembre de 2026 (versión 0.8.3): en Ajustes → Modo burbuja, con el modo ninja activo, se configura la burbuja: transparencia del 5 al 100 % (`ajustes.ninjaOpacidad` guarda la opacidad, 0.72 por defecto), color del fondo (`ninjaFondo`) y de la letra (`ninjaLetra`; '' = los del tema), con vista previa sobre cuadros y «Usar los del tema». Burbuja.svelte los lee de `localStorage` (`iaqsb.ajustes`) en cada evento y al enfocarse, y los aplica con `color-mix`.
 
 Hecho el 2 de diciembre de 2026 (versión 0.8.2): modo ninja (`ajustes.burbujaNinja`, Luis lo pidió para su proyecto y su profesor lo aprobó). En vez de abrir la burbuja queda la ventana `indicador` (16 × 16, transparente, encima de todo, en la esquina del área útil, `components/Indicador.svelte`): rayita horizontal sin respuesta nueva y vertical cuando el asistente terminó (`listo` y no `visto`); al tocarla, `burbuja_mostrar` abre la burbuja pequeña y transparente (clase `ninja` en Burbuja.svelte) y la marca vuelve a horizontal. En Windows, las ventanas creadas desde un comando síncrono (hilo principal) quedan ocultas: se crean y muestran desde `std::thread::spawn`; y tras crearlas se llama `set_size` porque Windows impone un tamaño mínimo al crear.
 

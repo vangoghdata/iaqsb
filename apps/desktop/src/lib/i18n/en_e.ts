@@ -1103,4 +1103,9 @@ export const e: Record<string, string> = {
   "Qué se le pide al asistente con cada captura": "What the assistant is asked with each screenshot",
   "Usa el modelo de IA conectado en «Inteligencia artificial». Cada captura queda como una conversación del asistente.": "It uses the AI model connected in «Artificial intelligence». Each screenshot is saved as an assistant conversation.",
   "Modo ninja: en vez de abrir la burbuja, queda una rayita diminuta en la esquina inferior derecha; se pone vertical cuando la respuesta está lista y al tocarla sale la burbuja, pequeña y transparente": "Ninja mode: instead of opening the bubble, a tiny line stays in the bottom-right corner; it turns vertical when the answer is ready and tapping it shows the bubble, small and transparent",
+  "Transparencia de la burbuja": "Bubble transparency",
+  "Color del fondo": "Background color",
+  "Color de la letra": "Text color",
+  "Usar los del tema": "Use the theme's",
+  "Así se ve la respuesta en la burbuja.": "This is how the answer looks in the bubble.",
 };
