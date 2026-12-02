@@ -7013,5 +7013,9 @@
 "Una celda vacía significa que no hay montaje (0).": "An empty cell means there is no setup (0).",
 "Una celda vacía significa que el trabajo no se puede hacer en esa máquina.": "An empty cell means the job cannot be done on that machine.",
 "Una celda vacía significa que el producto no pasa por ese recurso.": "An empty cell means the product does not go through that resource.",
-"montaje → {0}": "setup → {0}"
+"montaje → {0}": "setup → {0}",
+"Por tarea (destino)": "By task (destination)",
+"Tarea (destino)": "Task (destination)",
+"Objeto (origen)": "Object (origin)",
+"{0} total óptimo de la asignación: {1} ({2}).": "Optimal assignment total ({0}): {1} ({2})."
 }

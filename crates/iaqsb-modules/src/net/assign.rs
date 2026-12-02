@@ -235,9 +235,23 @@ pub fn solve(md: &NetModel, o: &NetOptions) -> Result<Report, ModError> {
         }
     }
     t.row_tone(cells!["Total", "", z], Tone::Total);
+    // la misma solución leída por tarea (destino): «¿desde qué origen se sirve el destino 3?»
+    let mut td = Table::new(Some("Por tarea (destino)"), &["Tarea (destino)", "Objeto (origen)", what]).left(0).left(1);
+    for j in 0..nd {
+        match (0..ns).find(|&i| assignment[i] == j) {
+            Some(i) => {
+                td.row(cells![&md.destinations[j].name, &md.sources[i].name, md.costs[i][j].unwrap()]);
+            }
+            None => {
+                td.row_tone(cells![&md.destinations[j].name, "sin objeto (ficticio)", Cell::Empty], Tone::Muted);
+            }
+        }
+    }
+    let lista = (0..ns).filter(|&i| assignment[i] < nd).map(|i| format!("{} → {}", md.sources[i].name, md.destinations[assignment[i]].name)).collect::<Vec<_>>().join(", ");
+    let headline = if flows.len() <= 12 { format!("{what} total óptimo de la asignación: {} ({lista}).", fmt(z)) } else { format!("{what} total óptimo de la asignación: {}.", fmt(z)) };
 
-    let mut report = Report::new("net", &md.name, Status::Optimal, format!("{what} total óptimo de la asignación: {}.", fmt(z)))
-        .section("solucion", "Solución", vec![metrics(vec![metric_main(format!("{what} total"), z), metric("Asignaciones", flows.len())]), t.block()])
+    let mut report = Report::new("net", &md.name, Status::Optimal, headline)
+        .section("solucion", "Solución", vec![metrics(vec![metric_main(format!("{what} total"), z), metric("Asignaciones", flows.len())]), t.block(), td.block()])
         .section("red", "Red", vec![bipartite_network(md, "Asignación óptima", &flows, true)]);
 
     if o.steps && n <= 30 {

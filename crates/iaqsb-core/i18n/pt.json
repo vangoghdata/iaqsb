@@ -7013,5 +7013,9 @@
 "Una celda vacía significa que no hay montaje (0).": "Uma célula vazia significa que não há preparação (0).",
 "Una celda vacía significa que el trabajo no se puede hacer en esa máquina.": "Uma célula vazia significa que a tarefa não pode ser feita nessa máquina.",
 "Una celda vacía significa que el producto no pasa por ese recurso.": "Uma célula vazia significa que o produto não passa por esse recurso.",
-"montaje → {0}": "preparação → {0}"
+"montaje → {0}": "preparação → {0}",
+"Por tarea (destino)": "Por tarefa (destino)",
+"Tarea (destino)": "Tarefa (destino)",
+"Objeto (origen)": "Objeto (origem)",
+"{0} total óptimo de la asignación: {1} ({2}).": "{0} total ótimo da designação: {1} ({2})."
 }
