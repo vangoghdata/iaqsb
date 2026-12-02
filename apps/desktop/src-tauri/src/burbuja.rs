@@ -29,13 +29,13 @@ fn ventana(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
     if let Some(w) = app.get_webview_window("burbuja") {
         return Ok(w);
     }
-    let (ancho, alto) = (420.0, 320.0);
+    let (ancho, alto) = (360.0, 240.0);
     let mut b = WebviewWindowBuilder::new(app, "burbuja", WebviewUrl::App("index.html".into()))
         .title("Nativo")
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(true)
-        .resizable(true)
+        .resizable(false)
         .focused(false)
         .visible(false)
         .inner_size(ancho, alto);
@@ -306,8 +306,9 @@ pub fn burbuja_cerrar(app: AppHandle) {
 #[tauri::command]
 pub fn burbuja_tamano(app: AppHandle, alto: f64) {
     if let Some(w) = app.get_webview_window("burbuja") {
-        let _ = w.set_size(LogicalSize::new(420.0, alto.clamp(140.0, 620.0)));
-        mostrar_burbuja(&app);
+        // la burbuja tiene tamaño fijo; esto queda por compatibilidad
+        let _ = alto;
+        let _ = w.set_size(LogicalSize::new(360.0, 240.0));
     }
 }
 

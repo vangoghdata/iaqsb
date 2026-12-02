@@ -12,10 +12,12 @@
   let caja: HTMLElement | undefined = $state();
   let copiado = $state(false);
 
+  // tamaño fijo: la respuesta larga se desplaza dentro de la burbuja (no la agranda)
+  let cuerpo: HTMLElement | undefined = $state();
   async function ajustarAlto() {
     await tick();
-    if (!caja) return;
-    void invoke('burbuja_tamano', { alto: caja.scrollHeight + 8 });
+    if (cuerpo && !estado.listo) cuerpo.scrollTop = cuerpo.scrollHeight;
+    else if (cuerpo && estado.listo) cuerpo.scrollTop = 0;
   }
 
   onMount(() => {
@@ -51,7 +53,7 @@
     <span class="sp" data-tauri-drag-region></span>
     <button class="x" title={t('Cerrar (Esc)')} onclick={() => invoke('burbuja_cerrar')}>×</button>
   </header>
-  <div class="cuerpo">
+  <div class="cuerpo" bind:this={cuerpo}>
     {#if estado.fase === 'error'}
       <p class="error">{estado.texto}</p>
     {:else if estado.texto}
@@ -79,7 +81,7 @@
   .burbuja {
     box-sizing: border-box;
     width: 100vw;
-    max-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     background: var(--sheet, #fff);
@@ -135,8 +137,10 @@
   }
   .cuerpo {
     padding: 8px 12px;
-    overflow: auto;
+    overflow-y: auto;
     flex: 1;
+    min-height: 0;
+    scrollbar-width: thin;
   }
   .muted {
     opacity: 0.65;
