@@ -6,8 +6,8 @@
   // Se usa en Ajustes → Inteligencia artificial y en el panel del asistente.
   import Icon from '../Icon.svelte';
   import { ajustes } from '../../lib/ajustes.svelte';
-  import { PROVEEDORES, base, esLocal, listarModelos, probar, proveedor, type ModeloDisponible } from '../../lib/proveedores';
-  import { openExternal } from '../../lib/backend';
+  import { PROVEEDORES, base, esAgente, esLocal, listarModelos, probar, proveedor, type ModeloDisponible } from '../../lib/proveedores';
+  import { inTauri, openExternal } from '../../lib/backend';
   import { chat } from '../../lib/chat.svelte';
   import { t } from '../../lib/i18n.svelte';
 
@@ -52,6 +52,59 @@
   const nube = PROVEEDORES.filter((x) => x.grupo === 'nube');
   const locales = PROVEEDORES.filter((x) => x.grupo === 'local');
   const otros = PROVEEDORES.filter((x) => x.grupo === 'otro');
+  const suscripcion = PROVEEDORES.filter((x) => x.grupo === 'suscripcion');
+
+  // con la suscripción: el programa (Claude Code o Codex) instalado y con la sesión iniciada
+  type EstadoAgente = { instalado: boolean; ruta?: string; version?: string; sesion?: boolean; detalle?: string };
+  const agente = $derived(esAgente(p.tipo));
+  let estadoAgente = $state<EstadoAgente | null>(null);
+  let revisando = $state(false);
+  let esperandoSesion: ReturnType<typeof setInterval> | null = null;
+  async function revisarAgente() {
+    if (!inTauri || !esAgente(p.tipo)) return;
+    revisando = true;
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      estadoAgente = await invoke<EstadoAgente>('agente_estado', { motor: p.tipo, ruta: c.url.trim() || null });
+      if (estadoAgente.sesion && esperandoSesion) {
+        clearInterval(esperandoSesion);
+        esperandoSesion = null;
+      }
+    } catch (e) {
+      estadoAgente = { instalado: false, detalle: String(e) };
+    } finally {
+      revisando = false;
+    }
+  }
+  async function iniciarSesion() {
+    const { invoke } = await import('@tauri-apps/api/core');
+    try {
+      await invoke('agente_iniciar_sesion', { motor: p.tipo, ruta: c.url.trim() || null });
+    } catch (e) {
+      prueba = { ok: false, texto: String(e) };
+      return;
+    }
+    // se revisa cada pocos segundos hasta que la sesión quede iniciada (máximo 5 minutos)
+    if (esperandoSesion) clearInterval(esperandoSesion);
+    let vueltas = 0;
+    esperandoSesion = setInterval(() => {
+      if (++vueltas > 100 && esperandoSesion) {
+        clearInterval(esperandoSesion);
+        esperandoSesion = null;
+      }
+      void revisarAgente();
+    }, 3000);
+  }
+  $effect(() => {
+    if (agente) {
+      estadoAgente = null;
+      void revisarAgente();
+    }
+    return () => {
+      if (esperandoSesion) clearInterval(esperandoSesion);
+      esperandoSesion = null;
+    };
+  });
 
   function guardar() {
     ajustes.guardar();
@@ -138,11 +191,57 @@
       <optgroup label={t('Otro')}>
         {#each otros as x (x.id)}<option value={x.id}>{t(x.nombre)}</option>{/each}
       </optgroup>
+      <optgroup label={t('Con tu suscripción (sin clave de API)')}>
+        {#each suscripcion as x (x.id)}<option value={x.id}>{t(x.nombre)}</option>{/each}
+      </optgroup>
     </select>
   </label>
   <p class="ayuda">{t(p.descripcion)}</p>
   {#if p.nota && !compacto}<p class="nota"><Icon name="info" size={13} />{t(p.nota)}</p>{/if}
 
+  {#if agente}
+    {#if !inTauri}
+      <p class="nota mal"><Icon name="alerta" size={13} />{t('Esta opción funciona en la app de escritorio: abre el programa instalado en tu equipo.')}</p>
+    {:else if !estadoAgente || revisando}
+      <p class="ayuda"><span class="spinner" aria-hidden="true"></span> {t('Buscando {0} en este equipo…', p.tipo === 'codex' ? 'Codex' : 'Claude Code')}</p>
+    {:else if !estadoAgente.instalado}
+      <p class="nota mal"><Icon name="alerta" size={13} />{p.tipo === 'codex' ? t('Codex no está instalado. Instálalo (necesita Node.js) con: npm install -g @openai/codex') : t('Claude Code no está instalado. Instálalo desde claude.com/code o con: npm install -g @anthropic-ai/claude-code')}</p>
+    {:else if !estadoAgente.sesion}
+      <p class="nota"><Icon name="info" size={13} />{t('{0} está instalado ({1}), pero sin la sesión iniciada. Toca «Iniciar sesión»: se abre una ventana donde entras con tu cuenta; Nativo no ve tu contraseña.', p.tipo === 'codex' ? 'Codex' : 'Claude Code', estadoAgente.version ?? '')}</p>
+    {:else}
+      <p class="resultado ok" role="status">{t('Listo: {0} ({1}) con tu sesión iniciada.', p.tipo === 'codex' ? 'Codex' : 'Claude Code', estadoAgente.version ?? '')}</p>
+    {/if}
+    {#if inTauri}
+      <div class="acciones">
+        {#if estadoAgente?.instalado && !estadoAgente.sesion}<button type="button" class="btn primary" onclick={iniciarSesion}><Icon name="chispa" size={14} />{t('Iniciar sesión')}</button>{/if}
+        <button type="button" class="btn ghost" onclick={revisarAgente} disabled={revisando}><Icon name="recargar" size={14} />{t('Comprobar')}</button>
+        {#if p.dondeClave && !estadoAgente?.instalado}<button type="button" class="link" onclick={() => openExternal(p.dondeClave!)}>{t('Cómo instalarlo')}</button>{/if}
+      </div>
+    {/if}
+    <label class="campo">
+      <span class="et">{t('Modelo (opcional)')}</span>
+      <input
+        list="modelos-{uid}"
+        value={ajustes.modelos[p.id] ?? ''}
+        oninput={(e) => fijar('modelos', e.currentTarget.value.trim())}
+        placeholder={t('El que use {0} por defecto', p.tipo === 'codex' ? 'Codex' : 'Claude Code')}
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <datalist id="modelos-{uid}">
+        {#each p.sugeridos ?? [] as m (m)}<option value={m}></option>{/each}
+      </datalist>
+    </label>
+    <details class="ruta-agente">
+      <summary>{t('Ruta del programa (si no lo encuentra solo)')}</summary>
+      <input value={ajustes.urls[p.id] ?? ''} oninput={(e) => fijar('urls', e.currentTarget.value.trim())} placeholder={estadoAgente?.ruta ?? ''} spellcheck="false" autocomplete="off" />
+    </details>
+    {#if !compacto}
+      <p class="ayuda">{t('Las respuestas descuentan de tu plan, no de créditos de API. La sesión la maneja el programa oficial ({0}): Nativo no ve ni guarda tu cuenta. Le conecta sus herramientas (resolver con el motor, guías, la carpeta del curso) y no le deja ejecutar comandos ni cambiar archivos.', p.tipo === 'codex' ? 'Codex' : 'Claude Code')}</p>
+    {/if}
+  {/if}
+
+  {#if !agente}
   {#if mostrarUrl}
     <label class="campo">
       <span class="et">{t('Dirección de la API')}</span>
@@ -195,6 +294,17 @@
     </datalist>
   </label>
 
+  {#if modelos.length}
+    <p class="ayuda">
+      {t('{0} modelos disponibles: escribe para buscar.', modelos.length)}
+      {#if conInfoHerr}
+        <label class="chk"><input type="checkbox" bind:checked={soloHerramientas} />{t('Solo los que usan herramientas (para resolver con el motor)')}</label>
+      {/if}
+    </p>
+  {/if}
+  {#if elegido?.herramientas === false}<p class="nota mal"><Icon name="alerta" size={13} />{t('Este modelo no usa herramientas: podrá explicar, pero no resolver con el motor de IAQSB.')}</p>{/if}
+  {#if errorLista}<p class="nota">{errorLista}</p>{/if}
+  {/if}
   <label class="campo">
     <span class="et">{t('Nivel de razonamiento')}</span>
     <select
@@ -213,17 +323,8 @@
     </select>
     <span class="ayuda">{t('Más razonamiento resuelve mejor los problemas difíciles, pero tarda más y gasta más. Si el modelo no admite un nivel, se usa el más cercano que admita.')}</span>
   </label>
-  {#if modelos.length}
-    <p class="ayuda">
-      {t('{0} modelos disponibles: escribe para buscar.', modelos.length)}
-      {#if conInfoHerr}
-        <label class="chk"><input type="checkbox" bind:checked={soloHerramientas} />{t('Solo los que usan herramientas (para resolver con el motor)')}</label>
-      {/if}
-    </p>
-  {/if}
-  {#if elegido?.herramientas === false}<p class="nota mal"><Icon name="alerta" size={13} />{t('Este modelo no usa herramientas: podrá explicar, pero no resolver con el motor de IAQSB.')}</p>{/if}
-  {#if errorLista}<p class="nota">{errorLista}</p>{/if}
 
+  {#if !agente}
   <div class="acciones">
     <button type="button" class="btn primary" onclick={probarConexion} disabled={probando || !ajustes.iaLista}>
       {#if probando}<span class="spinner" aria-hidden="true"></span>{t('Probando…')}{:else}<Icon name="chispa" size={14} />{t('Probar la conexión')}{/if}
@@ -237,9 +338,19 @@
   {#if !compacto}
     <p class="ayuda">{t('La clave se guarda solo en este equipo y se usa únicamente para hablar con el proveedor elegido; el uso lo cobra cada proveedor según su plan. Puedes guardar una clave por proveedor y cambiar cuando quieras.')}</p>
   {/if}
+  {/if}
 </div>
 
 <style>
+  .ruta-agente summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .ruta-agente input {
+    margin-top: 6px;
+    width: 100%;
+  }
   .conexion {
     display: grid;
     gap: 9px;

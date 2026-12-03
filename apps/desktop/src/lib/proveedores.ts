@@ -10,7 +10,12 @@
 
 import { fetchIA } from './red';
 
-export type TipoApi = 'anthropic' | 'openai';
+export type TipoApi = 'anthropic' | 'openai' | 'claude-code' | 'codex';
+
+/** ¿El asistente corre con el programa de la persona (su suscripción) en vez de una API? */
+export function esAgente(tipo: TipoApi): tipo is 'claude-code' | 'codex' {
+  return tipo === 'claude-code' || tipo === 'codex';
+}
 
 export interface Proveedor {
   id: string;
@@ -20,7 +25,7 @@ export interface Proveedor {
   tipo: TipoApi;
   /** Dirección base (con /v1 o lo que corresponda): se le agrega /chat/completions, /messages o /models. */
   url: string;
-  grupo: 'nube' | 'local' | 'otro';
+  grupo: 'nube' | 'local' | 'otro' | 'suscripcion';
   clave: 'si' | 'opcional' | 'no';
   /** Cómo suele empezar la clave (para el ejemplo del campo). */
   formatoClave?: string;
@@ -40,6 +45,31 @@ export interface Proveedor {
 }
 
 export const PROVEEDORES: Proveedor[] = [
+  // con la suscripción: la app abre el programa oficial que la persona tiene instalado y con
+  // su sesión iniciada (url = ruta del programa, opcional); ver src-tauri/src/agentes.rs
+  {
+    id: 'claude-code',
+    nombre: 'Claude Code (tu suscripción de Claude)',
+    descripcion: 'Usa tu plan de Claude (Pro o Max) sin clave de API: Nativo abre Claude Code, el programa oficial de Anthropic que tienes instalado y con tu sesión iniciada, y le conecta sus herramientas.',
+    tipo: 'claude-code',
+    url: '',
+    grupo: 'suscripcion',
+    clave: 'no',
+    dondeClave: 'https://claude.com/code',
+    modelo: '',
+    sugeridos: ['sonnet', 'opus', 'fable', 'haiku']
+  },
+  {
+    id: 'codex',
+    nombre: 'Codex (tu suscripción de ChatGPT)',
+    descripcion: 'Usa tu plan de ChatGPT (Plus o Pro) sin clave de API: Nativo abre Codex, el programa oficial de OpenAI que tienes instalado y con tu sesión iniciada, y le conecta sus herramientas.',
+    tipo: 'codex',
+    url: '',
+    grupo: 'suscripcion',
+    clave: 'no',
+    dondeClave: 'https://developers.openai.com/codex/cli',
+    modelo: ''
+  },
   {
     id: 'openrouter',
     nombre: 'OpenRouter',

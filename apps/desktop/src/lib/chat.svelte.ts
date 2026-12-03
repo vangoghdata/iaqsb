@@ -27,7 +27,7 @@ import { ui } from './ui.svelte';
 import { fetchIA } from './red';
 import { creador } from './creador.svelte';
 import { conocimiento, definicionesMaterial, herramientaMaterial, CARACTERES_POR_TOKEN } from './conocimiento.svelte';
-import { cabeceras, detalleError, urlChat, type Conexion } from './proveedores';
+import { cabeceras, detalleError, esAgente, urlChat, type Conexion } from './proveedores';
 import {
   Acumulador,
   aOpenAI,
@@ -653,6 +653,14 @@ function etiquetaBase(nombre: string, entrada: string, estado: EstadoHerramienta
       return listo ? t('Biblioteca de temas consultada') : t('Consultando la biblioteca de temas…');
     case 'import_topic':
       return listo ? t('Tema agregado desde la biblioteca') : t('Agregando un tema de la biblioteca…');
+    case 'course_folder':
+      return listo ? t('Material del curso consultado') : t('Buscando en el material del curso…');
+    case 'what_if':
+      return listo ? t('Análisis de qué pasa si: {0}', mod) : t('Analizando qué pasa si cambia un dato…');
+    case 'get_example':
+      return listo ? t('Ejemplo leído: {0}', mod) : t('Leyendo un ejemplo…');
+    case 'shell':
+      return listo ? t('Comando ejecutado') : t('Ejecutando un comando…');
     default:
       return nombre;
   }
@@ -722,6 +730,8 @@ class Chat {
   private abiertoAntes = false;
 
   private historial: MensajeApi[] = [];
+  /** Sesión de Claude Code o Codex de esta conversación (para continuarla en el mismo programa). */
+  private sesionAgente: { motor: string; id: string } | null = null;
   /** Veces que se compactó esta conversación. */
   compactaciones = $state(0);
   /** Ya se avisó en esta respuesta que se acortaron resultados (un aviso por respuesta). */
@@ -837,6 +847,7 @@ class Chat {
     this.historial = [];
     this.sistemaFijo = null;
     this.materialFijo = null;
+    this.sesionAgente = null;
     this.compactaciones = 0;
     this.archivos = [];
     this.error = null;
@@ -1073,6 +1084,12 @@ class Chat {
     // el historial siempre válido antes de pedir (toda llamada con su resultado)
     this.reparar();
     try {
+      // con la suscripción (Claude Code o Codex) el programa de la persona hace las rondas
+      if (esAgente(ajustes.conexion.p.tipo)) {
+        await this.prepararMaterial();
+        await this.turnoAgente(msg, ctrl);
+        if (msg.partes.some((p) => p.tipo === 'herramienta' && p.estado === 'ok')) this.mostrarNativo('celebrando');
+      } else
       for (let ronda = 1; ; ronda++) {
         const ultima = ronda > MAX_RONDAS;
         inicioRonda = msg.partes.length;
@@ -1890,6 +1907,237 @@ class Chat {
     this.materialFijo = conocimiento.bloque(Math.round(tokens * CARACTERES_POR_TOKEN));
   }
 
+  // ------------------------------------------------------------ con la suscripción (Claude Code, Codex)
+
+  /** Lo que cambia para el modelo cuando corre dentro de Claude Code o Codex. */
+  private notaAgente(motor: 'claude-code' | 'codex'): string {
+    const programa = motor === 'codex' ? 'Codex' : 'Claude Code';
+    const carpeta = conocimiento.activa ? conocimiento.carpeta : '';
+    return [
+      '',
+      '# How you run here',
+      `You run inside ${programa}, with the user's own subscription. Your tools are the MCP tools of the server "nativo" (list_modules, describe_module, solve, compare_methods, what_if, parametric_analysis, get_module_guide, get_example, get_report_part, export_report, export_excel, excel_solver, link_models, courses, course_folder…); use them exactly as described above (describe_module before writing a model, solve for every number).`,
+      'These app tools are NOT available in this mode: get_current_problem, load_model_into_editor, sweep (use what_if), run_r, run_python, search_course_material, read_course_material, view_course_material, list_course_material. The problem open in the app comes in <app_state>; to give the user a model, write it in a JSON code block they can copy.',
+      carpeta
+        ? `The course folder is "${carpeta}". When the course material included above is not enough, call course_folder with folder = that path (action "search" with query, or action "read" with path/from/to).`
+        : '',
+      'Do not run shell commands, edit files or browse the web: answer with the Nativo tools and the course material.'
+    ]
+      .filter((x) => x !== '')
+      .join('\n');
+  }
+
+  /**
+   * Un turno con el programa de la persona: Claude Code (`claude -p`, JSON por líneas) o
+   * Codex (`codex exec --json`). Rust lo abre con el servidor MCP de Nativo y pasa cada
+   * línea; aquí se convierten en texto y herramientas del chat.
+   */
+  private async turnoAgente(msg: Mensaje, ctrl: AbortController) {
+    const c = ajustes.conexion;
+    const motor = c.p.tipo as 'claude-code' | 'codex';
+    const nombre = motor === 'codex' ? 'Codex' : 'Claude Code';
+    if (!inTauri) throw new ErrorChat(t('{0} se usa desde la app de escritorio.', nombre));
+    const { invoke } = await import('@tauri-apps/api/core');
+    const { listen } = await import('@tauri-apps/api/event');
+
+    // la pregunta: el último mensaje del usuario (estado de la app, adjuntos y texto)
+    const ultimo = this.historial.at(-1);
+    if (!ultimo || ultimo.role !== 'user') throw new ErrorChat(t('No hay pregunta para enviar.'));
+    const textos: string[] = [];
+    const imagenes: { media_type: string; data: string }[] = [];
+    for (const b of ultimo.content as any[]) {
+      if (b.type === 'text') textos.push(String(b.text ?? ''));
+      else if (b.type === 'image' && b.source?.data) imagenes.push({ media_type: b.source.media_type ?? 'image/png', data: b.source.data });
+      else if (b.type === 'document') textos.push(`[PDF attached: ${b.title ?? 'document'} — not readable in this mode; ask the user to paste the relevant text or a screenshot]`);
+      else if (b.type === 'tool_result') textos.push(`[tool result] ${typeof b.content === 'string' ? b.content : JSON.stringify(b.content)}`);
+    }
+    let texto = textos.join('\n\n');
+    const continuar = this.sesionAgente?.motor === motor ? this.sesionAgente.id : null;
+    let sistema = '';
+    if (!continuar) {
+      sistema = this.sistema() + '\n' + this.notaAgente(motor);
+      // si la conversación venía de otro proveedor, lo anterior va resumido como contexto
+      if (this.historial.length > 1) texto = `<previous_conversation>\n${this.transcripcion(this.historial.slice(0, -1), 60000)}\n</previous_conversation>\n\n${texto}`;
+    }
+    const mcp = (await invoke<{ server_path: string }>('mcp_info')).server_path;
+    const id = nuevoId();
+
+    // lo que va llegando
+    const vistas = new Map<string, Parte>(); // id de herramienta o de texto → parte
+    let textoActual: { tipo: 'texto'; texto: string } | null = null;
+    const conStream = new Set<string>(); // mensajes de Claude que ya llegaron en trozos
+    let mensajeActual = '';
+    let entradaParcial = new Map<number, { id: string; json: string }>();
+    let error = '';
+    let respuesta = '';
+    const nuevoTexto = () => {
+      msg.partes.push({ tipo: 'texto', texto: '' });
+      textoActual = msg.partes[msg.partes.length - 1] as { tipo: 'texto'; texto: string };
+      return textoActual;
+    };
+    const herramienta = (hid: string, nombreH: string, entrada: unknown) => {
+      const n = nombreH.replace(/^mcp__nativo__/, '');
+      msg.partes.push({ tipo: 'herramienta', id: hid, nombre: n, entrada: typeof entrada === 'string' ? entrada : recortar(JSON.stringify(entrada ?? {}, null, 2), TOPE_VISTA), estado: 'corriendo' });
+      const v = msg.partes[msg.partes.length - 1];
+      vistas.set(hid, v);
+      textoActual = null;
+      return v as Extract<Parte, { tipo: 'herramienta' }>;
+    };
+    const resultado = (hid: string, salida: unknown, mal: boolean) => {
+      const v = vistas.get(hid) as Extract<Parte, { tipo: 'herramienta' }> | undefined;
+      if (!v) return;
+      const txt = typeof salida === 'string' ? salida : Array.isArray(salida) ? salida.map((x: any) => (typeof x?.text === 'string' ? x.text : '')).join('\n') : JSON.stringify(salida ?? '');
+      v.salida = recortar(txt, TOPE_VISTA);
+      v.estado = mal ? 'error' : 'ok';
+    };
+
+    const lineaClaude = (d: any) => {
+      if (d.type === 'system' && d.subtype === 'init' && d.session_id) this.sesionAgente = { motor, id: d.session_id };
+      else if (d.type === 'stream_event' && !d.parent_tool_use_id) {
+        const e = d.event ?? {};
+        if (e.type === 'message_start') {
+          mensajeActual = e.message?.id ?? '';
+          if (mensajeActual) conStream.add(mensajeActual);
+        } else if (e.type === 'content_block_start') {
+          const cb = e.content_block ?? {};
+          if (cb.type === 'text') nuevoTexto().texto += cb.text ?? '';
+          else if (cb.type === 'tool_use') {
+            herramienta(cb.id, cb.name, '').estado = 'preparando';
+            entradaParcial.set(e.index, { id: cb.id, json: '' });
+          }
+        } else if (e.type === 'content_block_delta') {
+          const dl = e.delta ?? {};
+          if (dl.type === 'text_delta') (textoActual ?? nuevoTexto()).texto += dl.text ?? '';
+          else if (dl.type === 'input_json_delta') {
+            const p = entradaParcial.get(e.index);
+            if (p) {
+              p.json += dl.partial_json ?? '';
+              const v = vistas.get(p.id) as Extract<Parte, { tipo: 'herramienta' }> | undefined;
+              if (v) v.entrada = recortar(p.json, TOPE_VISTA);
+            }
+          }
+        } else if (e.type === 'content_block_stop') {
+          const p = entradaParcial.get(e.index);
+          if (p) {
+            const v = vistas.get(p.id) as Extract<Parte, { tipo: 'herramienta' }> | undefined;
+            if (v) {
+              try {
+                v.entrada = recortar(JSON.stringify(JSON.parse(p.json || '{}'), null, 2), TOPE_VISTA);
+              } catch {
+                /* entrada incompleta */
+              }
+              v.estado = 'corriendo';
+            }
+            entradaParcial.delete(e.index);
+          }
+        }
+      } else if (d.type === 'assistant' && !d.parent_tool_use_id) {
+        // mensajes que no llegaron en trozos (p. ej. avisos del programa)
+        const m = d.message ?? {};
+        if (m.id && conStream.has(m.id)) return;
+        for (const b of m.content ?? []) {
+          if (b.type === 'text' && b.text) nuevoTexto().texto += b.text;
+          else if (b.type === 'tool_use') herramienta(b.id, b.name, b.input);
+        }
+      } else if (d.type === 'user' && !d.parent_tool_use_id) {
+        for (const b of d.message?.content ?? []) if (b.type === 'tool_result') resultado(b.tool_use_id, b.content, !!b.is_error);
+      } else if (d.type === 'result') {
+        if (d.session_id) this.sesionAgente = { motor, id: d.session_id };
+        if (d.is_error) error = String(d.result ?? (Array.isArray(d.errors) ? d.errors.join('\n') : '') ?? d.subtype ?? '');
+        else if (typeof d.result === 'string') respuesta = d.result;
+      }
+    };
+
+    const lineaCodex = (d: any) => {
+      if (d.type === 'thread.started' && d.thread_id) this.sesionAgente = { motor, id: d.thread_id };
+      else if (d.type === 'item.started' || d.type === 'item.updated' || d.type === 'item.completed') {
+        const it = d.item ?? {};
+        const fin = d.type === 'item.completed';
+        if (it.type === 'agent_message') {
+          let v = vistas.get(it.id) as { tipo: 'texto'; texto: string } | undefined;
+          if (!v) {
+            v = nuevoTexto();
+            vistas.set(it.id, v as Parte);
+          }
+          v.texto = String(it.text ?? '');
+        } else if (it.type === 'mcp_tool_call' || it.type === 'command_execution' || it.type === 'web_search') {
+          const nombreH = it.type === 'mcp_tool_call' ? String(it.tool ?? 'tool') : it.type === 'command_execution' ? 'shell' : 'web_search';
+          let v = vistas.get(it.id) as Extract<Parte, { tipo: 'herramienta' }> | undefined;
+          if (!v) v = herramienta(it.id, nombreH, it.type === 'mcp_tool_call' ? (it.arguments ?? {}) : it.type === 'command_execution' ? String(it.command ?? '') : String(it.query ?? ''));
+          if (fin || it.status === 'completed' || it.status === 'failed') {
+            const sal = it.type === 'mcp_tool_call' ? (it.error ? it.error.message ?? it.error : it.result?.content ?? it.result ?? '') : (it.aggregated_output ?? '');
+            resultado(it.id, sal, it.status === 'failed' || !!it.error);
+          }
+        } else if (it.type === 'error' && it.message && !/^(Falling back|Reconnecting)/i.test(String(it.message))) msg.partes.push({ tipo: 'aviso', texto: String(it.message) });
+      } else if (d.type === 'turn.failed') error = String(d.error?.message ?? 'error');
+      // («Reconnecting… n/5» son reintentos: solo cuenta el último error si no hubo respuesta)
+      else if (d.type === 'error' && d.message) error = String(d.message).replace(/^Reconnecting\.\.\. \d+\/\d+ \((.*)\)$/s, '$1');
+      else if (d.type === 'turn.completed') error = '';
+    };
+
+    let terminar: (f: { codigo: number | null; error: string }) => void = () => {};
+    const fin = new Promise<{ codigo: number | null; error: string }>((r) => (terminar = r));
+    const quitar = await listen<{ id: string; linea?: string; fin?: boolean; codigo?: number | null; error?: string }>('agente-evento', (e) => {
+      const x = e.payload;
+      if (x.id !== id) return;
+      if (x.fin) {
+        terminar({ codigo: x.codigo ?? null, error: x.error ?? '' });
+        return;
+      }
+      let d: unknown;
+      try {
+        d = JSON.parse(x.linea ?? '');
+      } catch {
+        return;
+      }
+      try {
+        if (motor === 'codex') lineaCodex(d);
+        else lineaClaude(d);
+      } catch {
+        /* una línea rara no detiene la conversación */
+      }
+    });
+    const detener = () => void invoke('agente_detener', { id });
+    ctrl.signal.addEventListener('abort', detener);
+    try {
+      await invoke('agente_enviar', {
+        turno: {
+          id,
+          motor,
+          ruta: c.url.trim() || null,
+          texto,
+          imagenes,
+          sistema,
+          sesion: continuar,
+          modelo: c.modelo || null,
+          esfuerzo: ajustes.razonamiento === 'auto' ? null : ajustes.razonamiento,
+          mcp
+        }
+      });
+      const f = await fin;
+      if (ctrl.signal.aborted) throw new DOMException('abort', 'AbortError');
+      for (const p of msg.partes) if (p.tipo === 'herramienta' && (p.estado === 'corriendo' || p.estado === 'preparando')) p.estado = 'ok';
+      const escrito = msg.partes.filter((p) => p.tipo === 'texto').map((p) => (p as { texto: string }).texto).join('\n\n').trim();
+      if (!escrito && respuesta.trim()) nuevoTexto().texto = respuesta.trim();
+      const todo = escrito || respuesta.trim();
+      const problema = error || (!todo ? f.error : '');
+      if (problema || (!todo && f.codigo !== 0)) {
+        // la conversación de ese programa no siguió: la próxima pregunta empieza otra
+        if (/auth|log ?in|logged|sesi[oó]n|credential|token|401|403/i.test(problema + ' ' + todo)) {
+          this.sesionAgente = null;
+          throw new ErrorChat(t('{0} no tiene la sesión iniciada. En Ajustes → Inteligencia artificial, toca «Iniciar sesión» y sigue los pasos en la ventana que se abre.', nombre) + (problema ? ` (${recortar(problema, 300)})` : ''));
+        }
+        if (!todo) throw new ErrorChat(t('{0} no pudo responder: {1}', nombre, recortar(problema || t('terminó sin respuesta (código {0})', String(f.codigo)), 600)), true);
+        msg.partes.push({ tipo: 'aviso', texto: recortar(problema, 600) });
+      }
+      // el historial de la app queda con la respuesta (sirve si se cambia de proveedor)
+      if (todo) this.historial.push({ role: 'assistant', content: [{ type: 'text', text: todo }] });
+    } finally {
+      ctrl.signal.removeEventListener('abort', detener);
+      quitar();
+    }
+  }
+
   // ------------------------------------------------------------ compactación
 
   /** Tokens aproximados de un mensaje de la API. */
@@ -2201,6 +2449,7 @@ class Chat {
         mensajes,
         historial,
         sistema: this.sistemaFijo,
+        agente: this.sesionAgente,
         archivos: completo ? this.archivos.map((a) => ({ nombre: a.nombre, base64: bytesToBase64(a.datos) })) : []
       });
     } catch {
@@ -2229,6 +2478,7 @@ class Chat {
         ? d.historial
         : (d.historial as MensajeApi[]).map((m) => ({ ...m, content: m.content.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking') }));
       this.sistemaFijo = typeof d.sistema === 'string' ? d.sistema : null;
+      this.sesionAgente = d.agente && typeof d.agente.id === 'string' ? d.agente : null;
       this.archivos = Array.isArray(d.archivos) ? d.archivos.map((a: { nombre: string; base64: string }) => ({ nombre: a.nombre, datos: base64ABytes(a.base64) })) : [];
       this.n = Math.max(0, ...this.mensajes.map((m) => m.id));
       for (const m of this.mensajes)

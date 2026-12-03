@@ -3,6 +3,7 @@
 //! La interfaz web llama a estos comandos; todos delegan en iaqsb-api, el mismo
 //! núcleo que usan la línea de comandos y el servidor MCP.
 
+mod agentes;
 mod burbuja;
 mod puentes;
 mod red;
@@ -196,6 +197,7 @@ pub fn run() {
         )
         .manage(red::Pedidos::default())
         .manage(burbuja::Burbuja::default())
+        .manage(agentes::Agentes::default())
         // con el modo burbuja, cerrar la ventana la esconde: Nativo sigue en la bandeja
         .on_window_event(|w, e| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = e {
@@ -242,7 +244,11 @@ pub fn run() {
             burbuja::burbuja_cerrar,
             burbuja::burbuja_preguntar,
             burbuja::burbuja_abrir,
-            burbuja::burbuja_accion
+            burbuja::burbuja_accion,
+            agentes::agente_estado,
+            agentes::agente_enviar,
+            agentes::agente_detener,
+            agentes::agente_iniciar_sesion
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar IAQSB");

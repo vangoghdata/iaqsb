@@ -1,7 +1,8 @@
 // Ajustes de la aplicación (se guardan en este equipo). La página de Ajustes
 // (components/ajustes/AjustesPage.svelte) los edita; el resto de la app los lee.
 
-import { proveedor, type Conexion } from './proveedores';
+import { esAgente, proveedor, type Conexion } from './proveedores';
+import { inTauri } from './backend';
 import { t } from './i18n.svelte';
 
 const CLAVE = 'iaqsb.ajustes';
@@ -202,6 +203,8 @@ class Ajustes {
   /** ¿El asistente tiene lo necesario para conversar (dirección, clave si hace falta y modelo)? */
   get iaLista(): boolean {
     const c = this.conexion;
+    // con la suscripción basta con la app de escritorio (el programa se revisa al conversar)
+    if (esAgente(c.p.tipo)) return inTauri;
     return !!c.url.trim() && !!c.modelo && (c.p.clave !== 'si' || !!c.clave.trim());
   }
 
