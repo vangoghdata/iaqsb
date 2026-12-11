@@ -269,6 +269,20 @@ fn tools_es() -> Value {
             "annotations": {"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false}
         },
         {
+            "name": "excel",
+            "title": "Excel en vivo",
+            "description": "Trabaja en el Excel que la persona tiene abierto (Windows con Microsoft Excel), como en clase. action=status: libros abiertos, hojas, hoja y celda activas. action=read {workbook?, sheet?, range?}: celdas con texto, valor, fórmula (en inglés y local), formato, relleno y negrita, y los cuadros de texto. action=write {workbook?, sheet?, new_sheet?, save_as?, save?, close?, cells: [{cell, value | formula, format?, bold?, italic?, fill?, color?, align?, border?, wrap?, merge?, size?, clear?}], widths?, textboxes?, notes?, select?}: escribe valores y fórmulas de verdad que se refieren a otras celdas (en inglés con comas, p. ej. =NORM.S.INV(B9), o en español), formatos (\"0%\", \"0.000\"), colores (#FFFF00 para el resultado), una hoja nueva o un archivo nuevo; devuelve lo que muestra Excel y lo que había antes en las celdas que cambió. workbook: vacío = el activo, \"new\" = uno nuevo, el nombre de un libro abierto o la ruta de un archivo. Lee antes de escribir y no sobrescribas celdas con contenido salvo que lo pidan. Sin Excel (macOS, Linux) solo crea un .xlsx nuevo con save_as.",
+            "inputSchema": {"type": "object", "properties": {
+                "action": {"type": "string", "enum": ["status", "read", "write"]},
+                "workbook": {"type": "string"}, "sheet": {"type": "string"}, "new_sheet": {"type": "string"}, "range": {"type": "string"},
+                "save_as": {"type": "string"}, "save": {"type": "boolean"}, "close": {"type": "boolean"}, "select": {"type": "string"},
+                "cells": {"type": "array", "items": {"type": "object"}}, "widths": {"type": "object"},
+                "textboxes": {"type": "array", "items": {"type": "object"}}, "notes": {"type": "array", "items": {"type": "object"}},
+                "charts": {"type": "array", "items": {"type": "object"}, "description": "Gráficas: [{type: line|line_markers|column|bar|pareto|scatter|scatter_lines|area|pie, cell, title, categories, series: [{name, values, type?, secondary?, color?, dash?}], x_title?, y_title?, y_min?, y_max?, width?, height?, legend?}]. Carta de control: line con datos, LCI, LC y LCS; Pareto: pareto con frecuencias y % acumulado."}
+            }, "required": ["action"]},
+            "annotations": {"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false}
+        },
+        {
             "name": "course_folder",
             "title": "Material de un curso (carpeta)",
             "description": "Lee la carpeta con el material de un curso (diapositivas .pptx con el texto de los diagramas SmartArt, PDF, Word, libros de Excel, notas, guiones de R o Python) para responder con base en él. action=scan: los archivos con el título de cada diapositiva, página u hoja; action=search: las diapositivas o páginas que mejor responden a query (BM25, sin tildes); action=read: el texto de un archivo (path) o de unas partes (from, to). Cita el archivo y la diapositiva de donde sale cada cosa.",
@@ -666,6 +680,15 @@ Los modelos completos están en el resultado estructurado (models[].model): resu
                     Ok(plain(json!({"saved": p, "bytes": b.len(), "engine": v["engine"], "note": v["note"]})))
                 }
             }
+        }
+        "excel" => {
+            let op = match s("action").unwrap_or("status") {
+                "read" => "excel_read",
+                "write" => "excel_write",
+                _ => "excel_status",
+            };
+            let v = api::call(op, args.clone()).map_err(|e| e.to_string())?;
+            Ok(plain(v))
         }
         "course_folder" => {
             let op = match s("action").unwrap_or("scan") {

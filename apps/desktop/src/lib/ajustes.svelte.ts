@@ -56,6 +56,8 @@ interface Datos {
   ninjaLetraOpacidad: number;
   /** Carpeta del curso: material que el asistente conoce (diapositivas, PDF, Excel, notas). '' = ninguna. */
   conocimientoCarpeta: string;
+  /** Carpetas de cursos que se han usado (para cambiar de una a otra). */
+  conocimientoCarpetas: string[];
   /** Ventana de contexto del modelo (tokens): de ella salen cuánto material entra completo y cuándo se compacta. */
   contextoVentana: number;
   /** Compactar la conversación (resumir lo antiguo) cuando se acerca al límite del contexto. */
@@ -91,6 +93,7 @@ const DEF: Datos = {
   ninjaLetra: '',
   ninjaLetraOpacidad: 1,
   conocimientoCarpeta: '',
+  conocimientoCarpetas: [],
   contextoVentana: 200000,
   autocompactar: true,
   autor: '',
@@ -140,6 +143,13 @@ class Ajustes {
   ninjaLetra = $state(this.d.ninjaLetra ?? '');
   ninjaLetraOpacidad = $state(this.d.ninjaLetraOpacidad ?? 1);
   conocimientoCarpeta = $state(this.d.conocimientoCarpeta ?? '');
+  conocimientoCarpetas = $state<string[]>(
+    Array.isArray(this.d.conocimientoCarpetas)
+      ? this.d.conocimientoCarpetas
+      : this.d.conocimientoCarpeta
+        ? [this.d.conocimientoCarpeta]
+        : []
+  );
   contextoVentana = $state(this.d.contextoVentana ?? 200000);
   autocompactar = $state(this.d.autocompactar ?? true);
   autor = $state(this.d.autor);
@@ -176,6 +186,7 @@ class Ajustes {
       ninjaLetra: this.ninjaLetra,
       ninjaLetraOpacidad: this.ninjaLetraOpacidad,
       conocimientoCarpeta: this.conocimientoCarpeta,
+      conocimientoCarpetas: $state.snapshot(this.conocimientoCarpetas),
       contextoVentana: this.contextoVentana,
       autocompactar: this.autocompactar,
       autor: this.autor,

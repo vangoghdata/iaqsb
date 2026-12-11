@@ -4,6 +4,9 @@
 //! línea), sin dependencias más allá de serde_json, para que el binario sea
 //! pequeño y estable. Herramientas, recursos (ejemplos) y un prompt de ayuda.
 
+// la lista de herramientas (json! grande en tools.rs) pasa del límite por defecto del macro
+#![recursion_limit = "256"]
+
 use iaqsb_api as api;
 mod tools;
 use tools::INSTRUCTIONS;

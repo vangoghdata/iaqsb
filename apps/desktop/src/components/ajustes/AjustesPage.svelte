@@ -12,7 +12,7 @@
   import Icon from '../Icon.svelte';
   import SelectorTemaCompacto from '../tema/SelectorTemaCompacto.svelte';
   import ConexionIA from './ConexionIA.svelte';
-  import { conocimiento, CARACTERES_POR_TOKEN } from '../../lib/conocimiento.svelte';
+  import { conocimiento, nombreCarpeta, CARACTERES_POR_TOKEN } from '../../lib/conocimiento.svelte';
   // la carpeta del curso se lee al abrir la sección (rápido: el núcleo recuerda lo que no cambió)
   $effect(() => {
     if (ajustes.abierta && ajustes.seccion === 'ia' && conocimiento.carpeta && conocimiento.leida !== conocimiento.carpeta && !conocimiento.cargando) void conocimiento.cargar();
@@ -301,11 +301,19 @@
             <h4>{t('Carpeta del curso')}</h4>
             <p class="ayuda">{t('Pon en una carpeta el material de tu curso (diapositivas, PDF, Word, los Excel resueltos del profesor, notas, guiones de R o Python y los programas que usan) y el asistente lo conocerá: responde la teoría y los ejercicios como los enseña el curso y dice de qué diapositiva sale cada cosa. Si una diapositiva es solo imágenes, el asistente puede mirarla.')}</p>
             <div class="carpeta">
-              <input class="campo" value={ajustes.conocimientoCarpeta} placeholder={inTauri ? t('Ninguna') : 'C:/Users/…/Curso'} readonly={inTauri} onchange={(e) => { ajustes.conocimientoCarpeta = e.currentTarget.value.trim(); guardar(); void conocimiento.cargar(); }} />
-              {#if inTauri}<button class="btn" onclick={() => conocimiento.elegir()}>{t('Elegir carpeta…')}</button>{/if}
+              {#if conocimiento.carpetas.length}
+                <select class="campo" value={ajustes.conocimientoCarpeta} onchange={(e) => conocimiento.usar(e.currentTarget.value)} title={ajustes.conocimientoCarpeta}>
+                  <option value="">{t('Ninguna')}</option>
+                  {#each conocimiento.carpetas as c (c)}<option value={c}>{nombreCarpeta(c)}</option>{/each}
+                </select>
+              {/if}
+              {#if !inTauri}
+                <input class="campo" value={ajustes.conocimientoCarpeta} placeholder="C:/Users/…/Curso" onchange={(e) => conocimiento.usar(e.currentTarget.value.trim())} />
+              {/if}
+              {#if inTauri}<button class="btn" onclick={() => conocimiento.elegir()}>{conocimiento.carpetas.length ? t('Agregar otra carpeta…') : t('Elegir carpeta…')}</button>{/if}
               {#if ajustes.conocimientoCarpeta}
                 <button class="btn ghost" disabled={conocimiento.cargando} onclick={() => conocimiento.cargar()}>{t('Volver a leer')}</button>
-                <button class="btn ghost" onclick={() => conocimiento.quitar()}>{t('Quitar')}</button>
+                <button class="btn ghost" onclick={() => conocimiento.quitar()} title={t('Quitar esta carpeta de la lista')}>{t('Quitar')}</button>
               {/if}
             </div>
             {#if conocimiento.cargando}

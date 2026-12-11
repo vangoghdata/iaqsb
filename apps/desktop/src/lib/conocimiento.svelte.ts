@@ -48,7 +48,27 @@ class Conocimiento {
   }
 
   get nombre(): string {
-    return this.carpeta.split(/[\\/]/).filter(Boolean).pop() ?? this.carpeta;
+    return nombreCarpeta(this.carpeta);
+  }
+
+  /** Carpetas de cursos guardadas (la activa incluida). */
+  get carpetas(): string[] {
+    const l = [...ajustes.conocimientoCarpetas];
+    if (this.carpeta && !l.includes(this.carpeta)) l.unshift(this.carpeta);
+    return l;
+  }
+
+  /** Lo avisa al chat: la conversación siguiente usa el material de la carpeta nueva. */
+  alCambiar: (() => void) | null = null;
+
+  /** Usa otra carpeta de la lista ('' = ninguna). */
+  usar(carpeta: string) {
+    if (carpeta === this.carpeta) return;
+    ajustes.conocimientoCarpeta = carpeta;
+    if (carpeta && !ajustes.conocimientoCarpetas.includes(carpeta)) ajustes.conocimientoCarpetas = [...ajustes.conocimientoCarpetas, carpeta];
+    ajustes.guardar();
+    void this.cargar();
+    this.alCambiar?.();
   }
 
   /** Lee (o vuelve a leer) la carpeta. */
@@ -98,16 +118,15 @@ class Conocimiento {
     const { open } = await import('@tauri-apps/plugin-dialog');
     const r = await open({ directory: true, multiple: false, title: t('Carpeta del curso') });
     if (typeof r !== 'string' || !r) return false;
-    ajustes.conocimientoCarpeta = r;
-    ajustes.guardar();
-    await this.cargar();
+    this.usar(r);
     return true;
   }
 
+  /** Deja de usar la carpeta activa y la quita de la lista. */
   quitar() {
-    ajustes.conocimientoCarpeta = '';
-    ajustes.guardar();
-    void this.cargar();
+    const c = this.carpeta;
+    ajustes.conocimientoCarpetas = ajustes.conocimientoCarpetas.filter((x) => x !== c);
+    this.usar('');
   }
 
   /** Tokens que ocupa el material completo (aproximado). */
@@ -166,6 +185,10 @@ class Conocimiento {
       .filter((x) => x !== '')
       .join('\n');
   }
+}
+
+export function nombreCarpeta(c: string): string {
+  return c.split(/[\\/]/).filter(Boolean).pop() ?? c;
 }
 
 export const conocimiento = new Conocimiento();

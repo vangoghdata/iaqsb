@@ -481,6 +481,101 @@ function definiciones(): Herramienta[] {
         },
         required: ['code']
       }
+    },
+    ...definicionesExcel()
+  ];
+}
+
+/** Excel en vivo: el Excel que la persona tiene abierto (Windows con Microsoft Excel). */
+function definicionesExcel(): Herramienta[] {
+  const libro = { type: 'string', description: 'Workbook: empty = the active one; the name of an open workbook (e.g. "Libro1"); "new" = a new workbook; or a file path (.xlsx), opened or created' };
+  return [
+    {
+      name: 'excel_status',
+      description: 'Lists the Excel workbooks the user has open right now (name, path, sheets, active sheet and cell, used range). Call it before reading or writing Excel.',
+      input_schema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'excel_read',
+      description:
+        'Reads cells of an open Excel workbook (or a .xlsx file): for each non-empty cell its address, displayed text, value, formula (English and local, e.g. =NORM.S.INV(B9) and =DISTR.NORM.ESTAND.INV(B9)), number format, fill color and bold; also the text boxes (equations). Read before writing, to follow the layout already there and to find free rows.',
+      input_schema: {
+        type: 'object',
+        properties: { workbook: libro, sheet: { type: 'string', description: 'Sheet name (empty = active sheet)' }, range: { type: 'string', description: 'e.g. "A1:F40" (empty = the used range)' } }
+      }
+    },
+    {
+      name: 'excel_write',
+      description:
+        'Writes into Excel live, like the user would: values, REAL formulas that reference other cells (English names with commas, e.g. "=NORM.S.INV(B9)", "=ROUNDUP((B16*B17/B18)^2,0)"; Spanish names with semicolons also work), number formats, bold, fill colors, borders, column widths, text boxes (for formulas written as text) and notes. Can write in the active sheet, in a new sheet (new_sheet) or in a new or existing file (workbook / save_as). Returns each written cell as Excel shows it after calculating, and what was there before in cells it overwrote. Never overwrite non-empty cells unless the user asked for it: read first and use free rows or a new sheet.',
+      input_schema: {
+        type: 'object',
+        properties: {
+          workbook: libro,
+          sheet: { type: 'string', description: 'Existing sheet to write in (created if it does not exist); empty = active sheet' },
+          new_sheet: { type: 'string', description: 'Name for a NEW sheet at the end of the workbook, to write the exercise there' },
+          save_as: { type: 'string', description: 'Save the workbook as this .xlsx path (for a new file)' },
+          save: { type: 'boolean', description: 'Save the workbook (only if it already has a file)' },
+          cells: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                cell: { type: 'string', description: 'Cell or range, e.g. "B12" or "A15:B15"' },
+                value: { description: 'Text or number (percentages as fractions: 0.95 with format "0%")' },
+                formula: { type: 'string', description: 'Formula starting with =' },
+                format: { type: 'string', description: 'Number format, e.g. "0%", "0.000", "0.00", "0"' },
+                bold: { type: 'boolean' },
+                italic: { type: 'boolean' },
+                fill: { type: 'string', description: 'Background color "#RRGGBB" (results in yellow "#FFFF00"), or "none"' },
+                color: { type: 'string', description: 'Font color "#RRGGBB"' },
+                align: { type: 'string', enum: ['left', 'center', 'right'] },
+                border: { type: 'boolean' },
+                wrap: { type: 'boolean' },
+                merge: { type: 'boolean' },
+                size: { type: 'number', description: 'Font size' },
+                clear: { type: 'boolean', description: 'Clear the contents' }
+              },
+              required: ['cell']
+            }
+          },
+          widths: { type: 'object', description: 'Column widths, e.g. {"A": 22, "B": 14}' },
+          textboxes: { type: 'array', items: { type: 'object', properties: { cell: { type: 'string' }, text: { type: 'string' }, width: { type: 'number' }, height: { type: 'number' }, size: { type: 'number' } }, required: ['cell', 'text'] }, description: 'Text boxes placed at a cell, e.g. the formula "n = (Zα/2 · σ / e)²"' },
+          notes: { type: 'array', items: { type: 'object', properties: { cell: { type: 'string' }, text: { type: 'string' } }, required: ['cell', 'text'] }, description: 'Cell notes (comments)' },
+          charts: {
+            type: 'array',
+            description:
+              'Charts like in class, placed at a cell. Control chart (X̄, R, individuals): type "line" with one series for the data and one each for LCI, LC and LCS (columns that repeat the limit). Pareto: type "pareto" with the counts as first series (columns) and the cumulative % as second series (line on a secondary axis 0–100 %). Histogram: type "column". Scatter: type "scatter".',
+            items: {
+              type: 'object',
+              properties: {
+                type: { type: 'string', enum: ['line', 'line_markers', 'column', 'bar', 'pareto', 'scatter', 'scatter_lines', 'area', 'pie'] },
+                cell: { type: 'string', description: 'Top-left cell of the chart, e.g. "J2"' },
+                title: { type: 'string' },
+                categories: { type: 'string', description: 'Range of the X labels, e.g. "A2:A11"' },
+                series: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: { name: { type: 'string' }, values: { type: 'string', description: 'Range, e.g. "G2:G11"' }, categories: { type: 'string' }, type: { type: 'string' }, secondary: { type: 'boolean' }, color: { type: 'string', description: '"#RRGGBB"' }, dash: { type: 'boolean' } },
+                    required: ['values']
+                  }
+                },
+                x_title: { type: 'string' },
+                y_title: { type: 'string' },
+                y_min: { type: 'number' },
+                y_max: { type: 'number' },
+                width: { type: 'number' },
+                height: { type: 'number' },
+                legend: { type: 'boolean' }
+              },
+              required: ['type', 'series']
+            }
+          },
+          select: { type: 'string', description: 'Cell to select at the end (default: the last written)' },
+          close: { type: 'boolean', description: 'Close the workbook after writing (and saving with save_as or save)' }
+        }
+      }
     }
   ];
 }
@@ -653,6 +748,12 @@ function etiquetaBase(nombre: string, entrada: string, estado: EstadoHerramienta
       return listo ? t('Biblioteca de temas consultada') : t('Consultando la biblioteca de temas…');
     case 'import_topic':
       return listo ? t('Tema agregado desde la biblioteca') : t('Agregando un tema de la biblioteca…');
+    case 'excel_status':
+      return listo ? t('Excel revisado') : t('Revisando el Excel abierto…');
+    case 'excel_read':
+      return listo ? t('Excel leído') : t('Leyendo el Excel…');
+    case 'excel_write':
+      return listo ? t('Escrito en Excel') : t('Escribiendo en Excel…');
     case 'course_folder':
       return listo ? t('Material del curso consultado') : t('Buscando en el material del curso…');
     case 'what_if':
@@ -756,6 +857,12 @@ class Chat {
   private cola: Promise<unknown> = Promise.resolve();
 
   constructor() {
+    // otra carpeta del curso: el material se vuelve a armar y el programa (Claude Code, Codex)
+    // empieza otra sesión con la conversación anterior como contexto
+    conocimiento.alCambiar = () => {
+      this.materialFijo = null;
+      this.sesionAgente = null;
+    };
     void this.restaurar();
   }
 
@@ -1562,6 +1669,10 @@ class Chat {
   }
 
   private async herramienta(nombre: string, a: Entrada): Promise<string> {
+    if (nombre === 'excel_status' || nombre === 'excel_read' || nombre === 'excel_write') {
+      const r = await call(nombre, a as Record<string, unknown>);
+      return JSON.stringify(r, null, 1);
+    }
     const material = await herramientaMaterial(nombre, a);
     if (typeof material === 'string') return material;
     if (material) {
@@ -1917,7 +2028,7 @@ class Chat {
       '',
       '# How you run here',
       `You run inside ${programa}, with the user's own subscription. Your tools are the MCP tools of the server "nativo" (list_modules, describe_module, solve, compare_methods, what_if, parametric_analysis, get_module_guide, get_example, get_report_part, export_report, export_excel, excel_solver, link_models, courses, course_folder…); use them exactly as described above (describe_module before writing a model, solve for every number).`,
-      'These app tools are NOT available in this mode: get_current_problem, load_model_into_editor, sweep (use what_if), run_r, run_python, search_course_material, read_course_material, view_course_material, list_course_material. The problem open in the app comes in <app_state>; to give the user a model, write it in a JSON code block they can copy.',
+      'These app tools are NOT available in this mode: get_current_problem, load_model_into_editor, sweep (use what_if), run_r, run_python, search_course_material, read_course_material, view_course_material, list_course_material. The problem open in the app comes in <app_state>; to give the user a model, write it in a JSON code block they can copy. For Excel use the MCP tool excel (action status, read or write, with the same fields as excel_status, excel_read and excel_write above).',
       carpeta
         ? `The course folder is "${carpeta}". When the course material included above is not enough, call course_folder with folder = that path (action "search" with query, or action "read" with path/from/to).`
         : '',
@@ -2412,6 +2523,15 @@ class Chat {
       '- You can run R (run_r) and Python (run_python) inside the app; they are sandboxed and give the same results as desktop R and Python. When an exercise is written for R (ts(), window(), ses(), holt(), hw(), naive(), snaive(), tbats(), auto.arima(), Acf(), accuracy(), checkresiduals(), read_excel()…), reproduce it with run_r using exactly the same functions, arguments and training/test split, and report the numbers as R prints them (module st with problem_type "evaluacion" does the usual train/test comparison with those same R functions). Never estimate such numbers by hand or with a different method: other implementations give different values. For a monthly series starting in May 2021 use ts(x, start = c(2021, 5), frequency = 12).',
       '- Attached data files (Excel, CSV, text) are saved in the working directory of run_r and run_python with their original names.',
       '- Be honest about limitations: say so when a method is a heuristic, when a result is not proven optimal, or when the model might not represent reality.',
+      '',
+      '# Working in Excel',
+      'Many courses are worked in Excel. When the user asks to do an exercise in Excel, or the course material says the course works in Excel, do it in the user’s Excel with excel_status, excel_read and excel_write, the way it is done in class:',
+      '- First excel_status and excel_read: follow the layout already in the sheet (labels in one column, values in the next) and put the new exercise in the first free rows below, unless the user asks for a new sheet (new_sheet) or a new file (workbook "new" or save_as). Never overwrite cells with content unless the user asks.',
+      '- One row per datum and per intermediate result, labeled as in class (e.g. NC, alpha, alpha/2, Z alpha/2, sigma, error, n). Every result is a formula that references the cells above (=1-B7, =B8/2, =NORM.S.INV(B9), =ROUNDUP(...)), never a number typed by you, so the user can change a datum and see the result change.',
+      '- Formats as in class: percentages with "0%", Z with three decimals, the final answer bold with a yellow fill (#FFFF00) and a short text answer next to it; the formula of the method in a text box above the block when the course does so.',
+      '- Charts as in class with charts in excel_write: control charts as lines (data, LCI, LC, LCS), Pareto with columns and the cumulative % on a secondary axis, histograms as columns.',
+      '- After writing, check the values Excel returns against your own calculation (or the engine) and tell the user which cells you wrote and the result.',
+      '- If the user asks to change the Excel they are working on, read it, change only what was asked and say what you changed. If Excel is not available (not Windows), create a new .xlsx file with save_as.',
       '',
       '# Format',
       '- Markdown: short headings, lists, **bold** for key results, and tables for numeric comparisons.',

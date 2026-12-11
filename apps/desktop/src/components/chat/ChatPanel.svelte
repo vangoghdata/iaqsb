@@ -15,7 +15,7 @@
   import { motoresWeb } from '../../lib/motores_web.svelte';
   import Nativo from './Nativo.svelte';
   import { creador } from '../../lib/creador.svelte';
-  import { conocimiento } from '../../lib/conocimiento.svelte';
+  import { conocimiento, nombreCarpeta } from '../../lib/conocimiento.svelte';
 
   let lista: HTMLElement | undefined = $state();
   let entrada: HTMLTextAreaElement | undefined = $state();
@@ -454,10 +454,15 @@
           </button>
         {/if}
       </div>
-      {#if conocimiento.activa}
-        <button class="legal material" title={t('Cambiar en Ajustes → Inteligencia artificial')} onclick={() => { ajustes.seccion = 'ia'; ajustes.abierta = true; }}>
-          <Icon name="libro" size={12} />{t('Con el material de «{0}»', conocimiento.nombre)}{chat.compactaciones ? ` · ${t('compactada {0} veces', chat.compactaciones)}` : ''}
-        </button>
+      {#if conocimiento.carpetas.length}
+        <label class="legal material" title={t('Carpeta del curso que conoce el asistente')}>
+          <Icon name="libro" size={12} />
+          <select value={ajustes.conocimientoCarpeta} onchange={(e) => conocimiento.usar(e.currentTarget.value)} aria-label={t('Carpeta del curso')}>
+            <option value="">{t('Sin material de curso')}</option>
+            {#each conocimiento.carpetas as c (c)}<option value={c}>{t('Con el material de «{0}»', nombreCarpeta(c))}</option>{/each}
+          </select>
+          {#if chat.compactaciones}<span>· {t('compactada {0} veces', chat.compactaciones)}</span>{/if}
+        </label>
       {/if}
       <p class="legal">{t('La IA puede equivocarse: los números confiables son los que calcula el motor de IAQSB.')}</p>
     </footer>
@@ -465,6 +470,14 @@
 {/if}
 
 <style>
+  .legal.material select {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    max-width: 260px;
+  }
   .legal.material {
     display: flex;
     align-items: center;
